@@ -214,4 +214,18 @@ export default (/** @type {any} */ test) => {
     assert.deepEqual([...got], ['a']);
     assert.deepEqual([...fileIdsOf(null, new Set())], []);
   });
+
+  test('the folder of an Agent box goes with its box: not while a saved graph, the open one or its Undo holds it, and never when the graphs cannot be read', async () => {
+    const saved = globalThis.window; /** @type {string[]} */ let boxes = []; /** @type {string[]} */ const forgot = []; /** @type {string[]} */ const off = []; const none = async () => ({ ok: true });
+    /** @type {any} */ (globalThis).window = { lol: { studio: { prompt: none, stop: none, status: none, serve: none, onEvent: () => {}, documents: async (/** @type {string} */ what, /** @type {string} */ id, /** @type {any} */ on) => { if (what === 'boxes') return { ok: true, boxes }; if (what === 'chat') { off.push(id); assert.equal(on, false); } if (what === 'forget') { assert.ok(off.includes(id), 'LOL Chat is switched off for it first: a folder forgotten keeps that switch'); forgot.push(id); boxes = boxes.filter((b) => b !== id); } return { ok: true }; } } } };
+    const agent = (/** @type {string} */ id) => ({ id, type: 'agent', x: 0, y: 0, w: 340, h: 490, settings: { folder: 'Cours 2026' } }); const graph = (/** @type {string} */ id, /** @type {any[]} */ ...parts) => ({ id, threadId: null, title: id, parts, wires: [] });
+    try {
+      const { app, setDoc } = setup(); app.host.session.history = () => [graph('open', agent('undone'))]; setDoc(graph('open', agent('now'), { ...agent('asks'), type: 'ask' })); await app.repo.putGraph(graph('kept', agent('a'))); await app.repo.ready;
+      assert.equal(app.repo.mode, 'idb'); const all = ['box-kept-a', 'box-kept-b', 'box-gone-a', 'box-open-now', 'box-open-undone', 'box-open-asks']; boxes = [...all];
+      await app.media.sweep({ only: ['x'] }); assert.deepEqual(forgot, [], 'a failed drop is no moment for it');
+      app.repo.mode = 'memory'; await app.media.sweep({ spareFresh: true }); assert.deepEqual(forgot, [], 'the page has no store: it knows of no graph'); app.repo.mode = 'idb';
+      const { runTx } = app.repo; app.repo.runTx = async () => { throw new Error('the disk'); }; await app.media.sweep({ spareFresh: true }).catch(() => {}); assert.deepEqual(forgot, [], 'a read that fails is not "no graphs"'); app.repo.runTx = runTx;
+      await app.media.sweep({ spareFresh: true }); assert.deepEqual(forgot, ['box-kept-b', 'box-gone-a', 'box-open-asks']);
+    } finally { /** @type {any} */ (globalThis).window = saved; }
+  });
 };

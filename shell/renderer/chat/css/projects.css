@@ -85,12 +85,14 @@
 .chat-proj-cmds { max-height: 40vh; overflow: auto; }
 .chat-proj-cmd-text { margin: 0; font-size: 12px; line-height: 1.45; white-space: pre-wrap; overflow-wrap: anywhere; color: var(--text); direction: ltr; unicode-bidi: bidi-override; }
 .chat-proj-sched-box[hidden] { display: none; }
-/* "Export as an app…" (ui/export-app.mjs): the same box, read from top to bottom. */
-.chat-proj-export { gap: 8px; max-height: 70vh; overflow: auto; }
-.chat-proj-export > * { flex-shrink: 0; }
+/* "Export as an app…" (ui/export-app.mjs) and "Documents…" (ui/documents-box.mjs): the same box, read from top to bottom. */
+.chat-proj-export, .chat-proj-docs { gap: 8px; max-height: 70vh; overflow: auto; }
+.chat-proj-export > *, .chat-proj-docs > * { flex-shrink: 0; }
+.chat-proj-docs-sheet { display: flex; flex-direction: column; gap: 6px; }
+.chat-proj-docs-status { overflow-wrap: anywhere; }
 .chat-proj-export-title { margin: 0; font-weight: 600; color: var(--text); }
 .chat-proj-export-head { margin: 0; font-size: 12.5px; font-weight: 600; color: var(--amber); }
-.chat-proj-export-not { margin: 0; padding-left: 18px; display: flex; flex-direction: column; gap: 4px; font-size: 12.5px; line-height: 1.45; color: var(--text); overflow-wrap: anywhere; }
+.chat-proj-export-not, .chat-proj-export-own { margin: 0; padding-left: 18px; display: flex; flex-direction: column; gap: 4px; font-size: 12.5px; line-height: 1.45; color: var(--text); overflow-wrap: anywhere; }
 .chat-proj-export-files summary { cursor: pointer; font-size: 12.5px; color: var(--text); }
 .chat-proj-export-list { list-style: none; margin: 4px 0 0; padding: 0 0 0 14px; max-height: 22vh; overflow: auto; }
 .chat-proj-export-file { display: flex; align-items: center; gap: 8px; padding: 2px 0; overflow-wrap: anywhere; }
@@ -100,7 +102,7 @@
 .chat-proj-export-ai:not(:has(input[type='radio']:checked)) .chat-proj-export-field { display: none; }
 .chat-proj-export-field { display: flex; align-items: center; gap: 8px; margin-left: 24px; }
 .chat-proj-export-field > span { width: 5em; flex: none; color: var(--muted); }
-.chat-proj-export-write { align-self: flex-start; background: var(--accent); color: var(--on-accent); border-color: var(--accent); }
+.chat-proj-export-write, .chat-proj-docs-main { align-self: flex-start; background: var(--accent); color: var(--on-accent); border-color: var(--accent); }
 .chat-proj-sched-row { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; }
 .chat-proj-sched-text, .chat-proj-sched-kind, .chat-proj-sched-min, .chat-proj-sched-time {
   font: inherit; color: var(--text); background: var(--surface); border: 1px solid var(--border); border-radius: 8px; padding: 4px 8px;

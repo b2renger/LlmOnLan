@@ -1,0 +1,16 @@
+<!doctype html>
+<title>The place of the dot comes from the farm</title>
+<canvas id="c" width="300" height="200"></canvas>
+<script>
+const g = document.getElementById('c').getContext('2d');
+const data = {};
+fetch('http://127.0.0.1:47123/place.json').then((r) => r.json()).then((d) => Object.assign(data, d)).catch(() => {});
+function draw() {
+  g.clearRect(0, 0, 300, 200);
+  g.beginPath();
+  g.arc(data.x, data.y, 20, 0, 7);
+  g.fill();
+  requestAnimationFrame(draw);
+}
+draw();
+</script>

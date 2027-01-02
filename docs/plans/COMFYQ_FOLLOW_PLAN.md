@@ -1,6 +1,6 @@
 # LOL Vibe's Generate: a job still followed after the app restarts
 
-**Status: approved by the owner, 2026-12-29** (*"Build the comfyQ plans"*). **Built the same day, not released yet**; *As
+**Status: approved by the owner, 2026-12-29** (*"Build the comfyQ plans"*). **Built the same day, released in v0.2.33**; *As
 built*, below, says where the code departs from this plan. Proposed by night n° 45 (2026-12-24), from review
 [SESSION_REVIEW_2026-12-24](../reviews/SESSION_REVIEW_2026-12-24.md) L4, the part that is a feature.
 

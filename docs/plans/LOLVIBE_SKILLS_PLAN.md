@@ -93,6 +93,27 @@ Six skills in `shell/assets/skills/`, seeded into every data folder as `ponytail
    - **The flag** is described for Quest Browser by NVIDIA's CloudXR guide only (*Insecure origins treated as secure*, the address with its port, Relaunch),
      and Meta documents the cable (`adb reverse`). See question 7.
    - **The headset test** is HUMAN_TESTS ▸ 71.
+   **The hands (owner, 2027-01-01: "I would like to see and have an example for a more complex scene and with hand tracking").** One finished scene that a
+   person opens and changes, the agent's start for every scene used with the hands. Measured on four requests, two in French and two in English
+   (`docs/spike/ide/tasks/t43` to `t46`), twice each with the skill of before (31 December) and with the changed one, on Qwen4. **The rule, written before the runs
+   (2027-01-01, 17:41):** two measures of each page, `_checks/hands.js` (what its code says: the session's features, a joint read by its name, controllers, the
+   mouse, the words on the address) and `pictures/xr-hands.js` (what two moving hands, then two controllers, then a mouse really do in it). A page is **right**
+   when it opens with no error, in the client's own page check too, and: a pinch on a thing **or** aimed at it takes it alone, and it stays where it is left; two hands
+   make something bigger, and turn it, where the request says so (`t43`, `t46`; bigger only in `t44`); a finger changes something (`t44`, `t45`: lasting; `t46`: while it touches, or
+   lasting); a palm makes something move (`t45`); a controller takes a thing; the mouse drags a thing or changes something. The changed skill is **kept** if more of its pages are right,
+   no single line of that list is worse, and `t41` (the ball behind the furniture) and `t18` (a plain 3D page, which must not load it) are as they were.
+
+   **Built 2027-01-01, for v0.2.39, and kept by its rule (2 January, 01:04):** 8 pages of 8 right with the changed skill, 0 of 8 before; the four asked for in VR right there too (RESULTS ▸ *LOL Vibe: a scene used with the hands*). What was made:
+   - **The example**, `assets/skills/webxr-quest/hands.html`: a stage designer's model on the real table. Ten pieces to pinch and put elsewhere, two hands that scale and turn,
+     two buttons for a finger, five footlights under a palm; controllers and the mouse do the same. 77 drawing calls and 90,664 triangles at most. The limit, 100 and 100,000, is ours: Meta's pages on WebXR give no number.
+   - **The way to it:** no gallery. A person asks for it in LOL Vibe (tutorial 71), and the agent's tool `files` copies it: `skill:webxr-quest/hands.html`, the one thing that tool takes from
+     outside the project (`broughtBy` in `agentFiles.ts`).
+   - **The agent's start for its own scenes**, `hands-start.html`: the same page with a small scene. A unit test holds the two equal but for their scene.
+   - **Two other forms of the start were tried first,** with the example itself as the start: up to 54,869 tokens and 20 minutes for a scene, for the agent had to quote all the stage in its `edit` to take it away.
+   - **What the sources say:** a hand gives the browser's own `select` as a controller does, and 25 joints, none of them the palm ([Meta](https://developers.meta.com/horizon/documentation/web/webxr-hands/),
+     [W3C](https://www.w3.org/TR/webxr-hand-input-1/)); the pinch with the palm turned to the face is the headset's; a plane is a rectangle and comes 2 to 3 seconds after the start
+     ([Meta, mixed reality](https://developers.meta.com/horizon/documentation/web/webxr-mixed-reality/)); a button for a finger is 22 mm at least, 12 mm from the next ([Meta, touch](https://developers.meta.com/horizon/design/touch_bp/)).
+   - **Left: the headset** (HUMAN_TESTS ▸ 71): the pinch in any posture, the depth at the wood and around a real hand, the shadow, 72 images a second.
 5. **With each skill:**
    - a unit test that every bundled `SKILL.md`:
      - is at most 10 KB;
@@ -200,7 +221,7 @@ put there by main.
 
    Recommended: no for now. The Computer's route already works, with nothing new leaving the computer. *Default if no
    answer:* no; `devices` stays as built.
-7. **(2026-12-31) May the share on the LAN keep its port, as the Preview does?** **Yes** (owner, 2027-01-01: *"yes for the same adress"*), **built** the same day for v0.2.40. Each press of *Share on the LAN* takes a new one, so the address
+7. **(2026-12-31) May the share on the LAN keep its port, as the Preview does?** **Yes** (owner, 2027-01-01: *"yes for the same adress"*), **built** the same day for v0.2.39. Each press of *Share on the LAN* takes a new one, so the address
    typed in the headset's flag is wrong the next time, and a class with one headset types it again each day. The change: `share()` remembers the
    port per project, as `serve()` has since 2026-11-21 (a few lines of `studio.ts`, its test). Nothing new leaves the computer; the address becomes one that can be
    guessed from the day before, on a share that is still off until a person presses it. Recommended: yes. *Default if no answer:* no, as today.

@@ -282,7 +282,8 @@ export function createAsk(app) {
     // seats; the caller asks again when it comes back (the Computer's run pauses and says why).
     // Critic S1-1: still `busy` (every control path is unchanged), flagged `hidden` so the run
     // report can say "this window was in the background" instead of "every box is up to date".
-    if (!(app.state.visible && app.state.pageVisible)) return refuse(fail('busy', t('ask.hidden'), { hidden: true }));
+    // `elsewhere`: a person has just pressed a button on another page of ours, the Docs (renderer/app.js askDocs).
+    if (!o.elsewhere && !(app.state.visible && app.state.pageVisible)) return refuse(fail('busy', t('ask.hidden'), { hidden: true }));
     // Both names are asked (docs review SA-15): app/caps.mjs files a verdict under the name the
     // farm's catalogue row carries — the model GROUP, i.e. the alias on an aliased farm — while
     // this used to ask only the underlying checkpoint, so an image ask to a text-only alias cost a
@@ -386,6 +387,7 @@ export function createAsk(app) {
       holder: str(opts.holder) || null,
       signal: opts.signal || null,
       priority: opts.priority === 'background' ? 'background' : 'foreground',
+      elsewhere: opts.elsewhere === true,
       // K-V5: a streamed answer is never replayed from the cache — it would arrive without streaming.
       cache: opts.cache !== false && !onText,
       onText,

@@ -66,3 +66,32 @@ Indications pour la mise en œuvre*), and there the pieces grow in number (1,584
 such programmes and six questions, a set apart (`questions-long-cells.json`, `sources-long-cells.json`; `DOC_BENCH_SET=-long-cells`), written by
 reading the text of today's reader. The same rule: no question leaves the first 8, none goes from right to wrong. If one does, a table with long
 rows stays the text it is today, or the tables are dropped; and the 46 are counted again.
+
+## PDFs made with a layout program, and the questions asked in LOL Chat itself, written 2027-01-01 22:20, before any of their runs
+
+The owner: *"we need to try it"*. Two sets, each asked in the real client (Open WebUI 0.14.3), the PDF attached with the **+** button, the question
+typed, the answer read on the screen, in a new chat each time, on Qwen4: with the reader of the farm people use today (0.0.73) and with the next one,
+**the same questions, each twice**.
+
+- **The tables of a PDF:** the ten questions on the four PDFs with tables (D13, D14, D15, P09, L01 to L06).
+- **A layout program** (`questions-layout.json`, `sources-layout.json`, `DOC_BENCH_SET=-layout`): six public documents, twenty questions, their answers
+  read on a picture of the page: in a table (9), in a text that runs in columns (5), in a box or a caption (6). None is kept here: their rights. Five say
+  Adobe InDesign; the sixth says QuarkXPress by the name of its file only.
+
+**Right** is what it is above: every expected number or name is there (`must`); what that does not pass, and the questions marked `read`, are read by hand
+beside the expected answer, without the name of the reader. A question is worse with the new reader when it goes from twice right to twice wrong.
+What goes wrong in the reader and can be mended by a small, general change is mended, and that change is kept only by the two rules of step 1 above, on the
+46 questions and the 6 with long cells: no question leaves the first 8, none goes from right to wrong.
+
+## An empty cell, left empty or marked with a dash, written 2027-01-01 23:35, before any of its runs
+
+In LOL Chat the table of crosses was answered wrong once with the next reader: its row was right (`|  |  | X | X | X |  |`), and the model put the first cross
+one column too far to the left. Tried: the same rows with `–` in the empty cells. Two measures, the same questions with each text, on Qwen4 (`cells.py`):
+the eight rows of that table, the whole note in front of the model, five times each (40 answers a side), and three made tables of ten rows and eight columns
+with crosses at random (30 a side). Right: the names of the columns, all of them and no other.
+
+The dash goes into the reader only if it gains **4 answers of 40 or more** on the real table, loses none on the made ones, and keeps the two rules of step 1 on the
+bench's 46 questions and the 6 with long cells. If not, the cells stay empty.
+
+**Done the same night: 39 against 37 of 40, and 30 against 28 of 30. The mark could not be reached from 37: it was badly set. The cells stay empty,
+and the question is open** ([RESULTS](../../RESULTS.md), *PDFs made with a layout program*).

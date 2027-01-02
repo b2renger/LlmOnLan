@@ -9,6 +9,193 @@ commit so the history records that a feature was tested + documented before it w
 
 ---
 
+## 2027-01-02 (01:07), by night: LOL Vibe's check of a page waits for its own window on a busy computer, where it gave up after 3 seconds and said nothing
+
+- **Met twice tonight:** 40 pages of 659 in the last count of p5's step 2, and four of the eight pages of *a scene in your hands*.
+  Other programs held this computer; the check's hidden window was not ready in 3 seconds; the check ended with no answer, and
+  the person is told nothing then. Older than this release.
+- **Corrected:** each of the three steps that make the window ready may take 10 seconds (`CAP_MS`, what a page may take to
+  load), in `pageCheck.ts`. They are still bounded: a check never holds the app.
+- **Tests:** the same eight pages, each read in 4.2 s, no error. `page-errors` and `studio`, 114 units; `k32` (two), `k41`, `k76`.
+  No unit holds the 10 seconds themselves.
+
+## 2027-01-02 (00:55), by night: The ring beside Send says the length of the text that is there: a slower count of an older one is not heard any more
+
+- **Found by GitHub's Mac** (run 53215772436, `089a0179`: 2,739 units passed, 549 of 550 scenarios; the red one is
+  `p2-cost-gate`, *the meter left its over state too*).
+- **Two causes possible, both corrected:** (1) the test read the ring at the instant the button's label came back, and the ring is
+  counted again a quarter of a second after the last letter: on a slow computer, later. It waits for it now, and says how long.
+  (2) in the product, `controller.preview` told every count as it ended. A long text's count that ended after the one of the
+  short text that replaced it stayed on the ring: *too long* on a message that fits. Only the newest is told now.
+- **Tests:** `preview(): of two at once, only the newest is heard` (red on the old code: `short`, then `long`; green now);
+  `p2-cost-gate`, `-disarm`, `p2-trim`, `p2-meter` passed here. To be asked 72 times on GitHub's Macs.
+- **Not known:** which of the two it was on the Mac that day. The run kept no picture of that instant.
+
+## 2027-01-02 (00:53), by night: **LOL Chat's notes, asked in the client's own window; "only read" in words that work** (branch `notes-words`, for v0.2.39)
+
+Step 4 of [the plan](plans/EXPLORE_DOCUMENTS_PLAN.md) was measured yesterday without a window. Now in the real client, by real clicks, with the real Open WebUI page and the farm's own vectors, on Qwen4:
+
+- **The six questions: 6 of 6 right, twice** (9 to 21 s, then 12 to 29 s). The *Agent* box is right twice, in 8 s. With the switch off, the agent says that it does not know. The notes were as they were, dates included.
+- **"Add a line to my note" took 104 s and 13 steps:** the agent looked for the note as a file of the project. A first correction (*"they can only be read"*) was worse: twice in five it made a file and called it the note. A second one sent it to the tool for *notes* only, and twice in seven a question on a knowledge base was answered from memory. The words kept (`studio.ts` ▸ `ONLY_READ`) name notes, documents and knowledge, and say what to answer: 6 of 6, 12 s in the middle. The first words were right too, 6 of 6 when asked again, 19 s in the middle: what is gained is time. The table is in the plan.
+- **Pressed while LOL Chat starts**, the switch stays off and now says what to do: *"It may still be starting: try again in a moment."*
+- **The switch taken off after an answer:** in the same chat the agent repeats what it had answered there, because a new start of the agent is given the chat so far, and it cannot read one thing more; in a new chat it does not know. Test 75 said *"it does not know it any more"*, which is wrong in the same chat: steps 5 and 13 now ask in a new one.
+- **A folder and LOL Chat together:** one question on a note and on a PDF of the folder, right in 12 s, with the page.
+- **The agent's own record holds what it read**, compressed (`session.v4.jsonl.zstd`): a search of the files for a word of the note does not see it. Unpacked, it is there, and it goes with the switch.
+
+Checked: units of five files, 165 passed; lint; k74 by real clicks, with main joined (k72 before that). Not checked: a Mac, Muse Glimmer 1.5 on notes, hundreds of notes; the new sentence of the switch is seen by units, not in the window.
+
+## 2027-01-02 (00:42), by night: **PDFs made with a layout program, and the questions asked in LOL Chat itself** (branch `pdf-tries`, for farm-v0.0.75)
+The owner, on the page about the tables of a PDF: *"we need to try it"*. Everything is in [RESULTS](spike/RESULTS.md), *PDFs made with a layout program*.
+- **Six public PDFs from InDesign and QuarkXPress, 20 questions.** Seven faults of the reader found by reading its text beside the pages, mended (`4522a0a2`, `5b41127f`), each with
+  its check: tables hidden by double line ends, white columns, an empty corner, a line over several cells, rows nobody drew, two lists side by side, raised numbers and soft hyphens.
+  The bench's 46 and 6 questions do not move. On a small farm, of these 20: the tables of S1 and A1 come into the first eight, **the hours of STMG (O2) go out**, cut between two rows.
+- **In LOL Chat itself,** the real client driven as a person uses it, 120 questions: 56 right of 60 with today's reader, 59 with the next one, the same middle time (9 s).
+  A table of crosses is still right once of twice: the row is right, the model counts the cells wrong. A dash in the empty cells: 1 wrong of 70 against 5, but the mark written first
+  could not be reached from 37 right of 40. Not in the reader; an open question.
+- Seen on the way, not touched: each page that is a picture takes from 20 to 100 s to read on the Spark, one after the other; a guide of 40 pages with 13 of them, 6 min 36 s before the first question.
+
+## 2027-01-02 (00:29), by night: A .gitignore held inside a folder of the project no longer lets its files into a version
+
+- **The fault** (found while the export was corrected, older than v0.2.38): when another program held the `.gitignore`
+  of a folder INSIDE a project, a version was made as if that folder had no such list. A file it names went into the
+  history, and with the next Push to the server. The one at the top of the project was already asked first.
+- **Corrected:** `projectGit.ts` ▸ `ignoreAnswers` now asks every `.gitignore` between the project and each file, as the
+  export already did (the export's own loop is gone: one function). Held, no version is made, and the next one has all.
+  `leftOut` (a file moved or copied by the agent) asks them too.
+- **Tests:** one more case in *"a file that another program holds…"*: red on the old code (*a file that it names would go
+  in*), green now. `project-git`, `export-app`, `agent-files`: 55 passed.
+- **What it costs:** one small read for each folder, 82 ms for 2,041 folders and 4,000 files here.
+
+## 2027-01-02 (00:18), by night: **LOL Motion, the review's faults corrected: a reply no longer takes the person's own things, an arrow no longer stops a shot** (branch `fix-films`, for v0.2.39)
+- **Just after a reply**, the panel gives back what the person had set and the reply lost (colours, charts, notes, typed words). A second message sent at that instant, or the film opened then, began from the list without them: they were lost for good. A *Go back* pressed then was written over. Now each of them waits until it is given back
+  (`ending`, `lastEnding` in `projects/bridge.mjs`), a *Pull* and a file saved in the Code tab too. A disk that refuses ends the wait: nothing stays at work.
+- **An arrow (`k.mark`)** on a thing that is there for less than a second could stop a correct shot, and its .mp4: its side was chosen on six moments of the shot. What is at none of the six is looked for at every half second, then at every tenth; a mark on what is never there still says so. And each arrow keeps its own side: a short one jumped, one on a place
+  changed with the number of marks before it, and of two people by one name only the first `from` was heard.
+- **What a hand holds** is measured out of sight: what its drawing painted on the canvas itself stayed in the corner of the picture.
+- **Nothing else moves:** 341 shots of our trials and of the ready-made films (many are copies: about 160 different ones), 14,245 pictures, 3,516 with an arrow, drawn with the library of before and with this one: none changed. That is what each picture asks to be drawn, compared on the units' canvas, not its points on a screen.
+- **What the looks cost,** once for a shot, on the processor (a crowd of 12, a globe that moves, 1920 x 1080): 3.5 ms a look in *papier*, 7.3 in *carnet*. In a shot of 6 s they fall in the film's check, before it plays (0.1 s more). In a shot of 30 s the check can miss a short arrow, and the film then stops once as it plays: 0.19 and 0.48 s. Looking at every
+  tenth at once, as first written, made that 0.86 and 2.1 s. An arrow there for less than half a second can still cost about that. A picture drawn afterwards costs what it did. Not measured on a Mac.
+- **Left as it is:** in the classroom, somebody described by `who` alone may be dressed otherwise than elsewhere. It was decided on 2027-01-01 (nobody in the colour of the floor); `top` and `legs` keep their clothes. In client.md; the skill has one byte left.
+- **Tests:** seven new units. Red on the code of before: the film opened and the message sent at that instant, the hand, and the two on arrows (through a stand-in of the old choice, since the function is new). The two others hold what the correction could have broken: a disk that refuses, and two waits that wait for each other. Harness `k51-w`, red before: *went back*, then *given back*. A *Pull* and a file saved at that instant have no such scenario: only the unit on the wait they share. On the branch with `main` in it: 308 units of films, projects and styles, lint, tsc, `k51-a`, `t`, `u`, `v`, `w`, `k47-a`, `k47-b`. Nobody has pressed these buttons by hand, and no real model wrote the replies.
+
+## 2027-01-02 (00:16), by night: **The check of a page says when a drawing has no place** ([VIBE_P5_PLAN](plans/VIBE_P5_PLAN.md) step 2, for v0.2.39)
+- **Why:** a canvas that is given `NaN` draws nothing, and the browser says nothing. Five sketches of 2027-01-01 had no ball, and no line under the reply.
+- **What a person sees:** *"A drawing was given a position or a size that is not a number, so it does not show (sketch.js, line 24)."*, in the list that exists, with **Try to fix the errors**. The page they look at is not touched; nothing goes to the agent without their press.
+- **Measured** ([RESULTS](spike/RESULTS.md) ▸ *p5.js in a LOL Vibe project*, *Step 2*), the rule written before: the five are named with their line, the 70 right ones are not, nor any of 483 other pages (films, older sketches, the repository's own). A page that still loads p5 from a site is still not checked.
+- **How:** `watchDrawings` (`pageCheck.ts`) is put before the page's scripts, in the check's window; it says only what lasts, so a first picture with no time yet is left alone. Two false lines were found by thinking, not by the pages, and corrected: a place that comes from data the check does not load, and a drawing that waits for the mouse. The line named is the project's, never p5's.
+- **Tests:** six units, each red on the code before, four cases in `page-check-cases`, harness `k76` by real clicks: the ball with no place, the line, *Try to fix the errors*, and nothing left to say after.
+
+## 2027-01-01 (22:04-23:44), by evening: **Basalt's `main`, with its makers' correction, built here and ready to be measured with a class** (nothing of the product changes)
+
+- **Why:** the owner, 21:59: *"We should measure as soon as possible"*. The correction ([#5436](https://github.com/jesdga95/basalt/pull/5436)) is in no release, and its makers publish no build of `main`: no container, no nightly; their only archives are the releases' (the last, v0.12.0, is two days older).
+- **Built from source on Windows,** commit `92f363924` (1 January, 20:44 UTC; its own checks green), for Qwen4 and Muse Glimmer. Nothing was installed: Visual Studio's build tools 2026 and CUDA 13.2 were here, CMake and Ninja in uv's cache, its Python packages are v0.12.0's (the same lock file). 7 minutes, 23:35 to 23:42. Started with no card in sight: its libraries load, its own checks take the farm's arguments and the model file. It has not loaded a model yet.
+- **The measure:** `spike/runs/basalt-main/measure.mjs`, v0.10.0, `main`, v0.10.0, then the forced forms on Glimmer with both. Its rule and its prediction are in its head, written before any run. Without `--go` it only checks. Rehearsed with stand-ins, no card. v0.10.0 sits on the 5 s line, so the two versions are also compared with each other; and one person alone tells a slow build (CUDA 13.2 here, 13.0.2 for the releases) from a slow order of reading.
+- **The prediction, from the code:** it fails the class rule still. 20 of the 32 are read first and answered at about 3 s; 12 wait beside the replies, the last at about 7.7 s (v0.10.0: all at 4.7 to 5.2 s; v0.12.0: 11 s).
+- **Corrected:** the class bench's "4,000 tokens" are 3,183 to 3,328, counted with the model's own tokenizer. It now writes each question's tokens in its file, and `SENTENCES` sets its length. The check of 16 pictures at once reads Basalt's wording.
+- **The pin stays v0.10.0 whatever it shows:** only a released version, measured the same way, moves it.
+
+## 2027-01-01 (23:42), by night: **The sheet that a box opens has the keys at once** (branch `sheets-escape`, for v0.2.39)
+
+Choose a board or a thing of the home on a box that is selected, press Escape: the sheet stayed, and the box was unselected behind it. The focus was still on the button, so the graph took the key. In the sheet of the home the words typed at once went nowhere either: its search field asked for the focus before it was on the screen. Both now take it as they open (`autofocus`), as the sheet of the *Agent* box does since step 4.
+
+Checked: harness `k75` by real clicks, with a small home of its own and two stand-in boards: red with either sheet as it was, green with both corrected. k18, k26 (no home linked) and k73 passed; units home, home-boxes, home-part and serial, 60 passed; lint. In the search field of the home, a first Escape clears the words, as in any search field of a browser; the second closes the sheet.
+
+## 2027-01-01 (23:28), by day: **Export as an app, a Pull, the shared address: nine findings of the review, corrected** (branch `fix-export`, for v0.2.39)
+- **A sentence that was untrue:** the export said that the texts and pictures a graph was tried with stay here. Only a box that the page fills leaves empty. *Publish* does not propose an Image box that holds a picture, so that picture left, with the name of its file. The boxes are **not** emptied, for a graph may need a picture that does not change:
+  the sheet now names each Text and Image box that goes with what a person put in it, before anything is written. Tutorial 73 and [computer.md](context/computer.md) said the same untrue thing.
+- **A Pull that met one file held by another program** wrote the others, failed, and the next version recorded that half as the person's own work: a later Pull was refused for good, once that version was made. Each file that the Pull changes or takes away is now asked first, and the whole Pull is refused, by the name of the file. Windows may let a file be written that it does not let go: the two are asked each in its way (to write; to be renamed to itself).
+- **What `.gitignore` keeps out could leave twice more:** while another program held `.gitignore`, in the project or in a folder of it (the export stops now, with a sentence), and when its line and the file's name write an accent differently, as a Mac often does: in the export, and in the versions, so in a Push. Each line is read in both ways. The first correction tried both ways on the file's name, and lost a file that an exception lets in (`*.csv`, then `!élèves.csv`), in every project and not on a Mac only. It was in `main` from 2027-01-01 23:30 (4d76be9c) until this line came there, and in no release; both tests have the case now.
+- **The list of the files that stay** stopped at 300 without a word; it has them all. A file that the page names in other capitals went, and was also listed as staying.
+- **A folder of the project replaced by a link while the system's window was open** was copied from where it led: the list is made again after that window.
+- **The addresses of *Share on the LAN*:** their file is written beside itself and then put in its place. While another program holds it, the share says so and does not start: it gave a new address without a word, and wrote over those of the other projects.
+- **A project named *Con*, *Aux* or *Nul*:** Node makes that folder, and on Windows 11 `cmd` runs what is in it (not for *nul*), but the Explorer neither opens nor copies it, seen here. It is `con-app` now.
+- **Tests, each red on the code of before:** nine units, and by small scripts the three parts that a unit reached only after its first fault; the Pull against a real git server, a file held by another program of Windows in the two ways, and one that may only be read (this one on a Mac too). `k69` has a picture of the person's in its third graph: the sheet names it, and the answers outside are the same as inside. With `main` joined: 210 checks in the units around these files. Lint clean. `k69` and two of `k24` in a hidden window. The picture of tutorial 73 was taken again in the real client.
+- **The price of the whole list:** some 1.5 ms a file on this computer, busy: 0.5 s for 300 files, 4.5 s for 3,000, and the list is made three times for one export.
+- **Left:** a Pull can still stop in the middle for a disk that is full, or for a name that Windows refuses. `preview-ports.json` (the Preview's own numbers) is written as the shares' list was. A `.gitignore` held in a folder **inside** the project stops the export, not a version. Nothing was run on a Mac.
+
+## 2027-01-01 (23:23), by day: Show me and Ask are on main, the Mac's one red was the test's own, and a graph's answer says which way was taken
+- **Show me and Ask in the Docs** joined `main` (`912169b4`). Each ring was compared with the one of its tutorial's picture, in the real client on the processor: 92 steps, 83 at the same place. The nine others were looked at one by one: the app stood elsewhere than in the picture, so the ring is round what to press first, or the card says what to open. `film-save` could not be put in place by the script. Units `docs`, `ask`, `projects-bridge`, `documents`: 109 passed; lint 0. Its page: [Show me, and Ask](reports/2027-01-01-2316-show-me-and-ask-in-the-docs.html).
+- **GitHub's Mac on `c81f661f`** (run 53203781110): units green, 545 of 546 scenarios. The red, `c1-landing-model-picker-refresh`: the test put two late models in by hand, and the page's own refresh, every 4 s, puts the farm's list back; one just after the two models, and the test waits for what is gone. Shown here: the old check with a refresh just after fails with the same words; the new one gives the models to the page's farm, 6 of 6.
+- **A graph with several answers** of which a *Condition* lets one through: a chat got its text without its name, and could not tell which way was taken (the question of the review of `graph/`, 1 January). The name is said now (`answerText`); pages read `values` and see no change. One old test follows.
+- **A fault of mine, six minutes on `main`, never pushed:** `5cbed83b` declared a name twice in `run-copy.mjs`, and LOL Computer did not load. I had committed it without loading the file. Found by the agent on the documents, repaired in `aff4805d`.
+- **Mistral 5 Nano fills a form held by the engine** (`json_schema`) right 72 times of 72 on spark-2cb5, Basalt 0.10.0, one run: it does not have Muse Glimmer's fault (40 of 72), because it thinks before it answers even when asked not to. No correction is needed for it.
+
+## 2027-01-01 (23:18), by night: **p5.js is given to a LOL Vibe project, as three.js is** ([VIBE_P5_PLAN](plans/VIBE_P5_PLAN.md) step 1, for v0.2.39)
+- **What a person gets:** a p5 sketch works without the internet, *Export as an app* and the share take p5 with it, and the page is checked after the reply: it was *not checked* until now.
+- **How:** a page that asks for `vendor/p5/p5.min.js` gets p5.js 1.11.13 and its LGPL licence, copied from the files LOL Computer draws with: the installer does not grow. The agent learns the path from one line in its first words, 86 tokens; a skill would have cost 121 in every conversation, and 463 more when read.
+- **Measured** ([RESULTS](spike/RESULTS.md) ▸ *p5.js in a LOL Vibe project*): ten sketches asked with the line and without, on two models. The project's copy: 20 pages of 20 with it, none of 20 without. Right when played, judged without knowing which: 19 of 20 with, 17 of 20 without.
+- **Left as it is:** a page that loads p5 from a site (6 tries of 6). Asked to make it work without the internet, the agent takes the project's copy.
+- **Not there:** p5.sound, a picture, a font. Nothing new leaves the computer; a page with the copy asks the internet for less.
+- **Tests:** two units, red on the build before; harness `k76`, by real clicks: a p5 page written by the scripted agent, drawn from the project's file, checked, nothing under the reply.
+
+## 2027-01-01 (23:12), by night: **the farm's reader: a drawing no longer holds up everybody's PDFs, and a broken part costs only itself** (branch `pdf-tries`, for farm-v0.0.75)
+The review of the day found seven faults in `farm/src/pysvc/server.py`, five of them new since farm-v0.0.74 (none released). Each has its check in
+`check_extract.py`, red on the reader of `main` (c81f661f).
+- **A page with many shapes took minutes, and every other PDF waited behind it** (the search for tables compares each stroke with each other, and one page is
+  searched at a time). The strokes and their crossings are counted first, before the turn is taken: above 2,000 or 3,000 the page is read without its tables.
+  The map of 10,000 houses: 10.9 s before, 0.1 s now; the other person's note 9.65 s before, 0.01 s now. Not searched either: a page of more than 1 MB of
+  drawing instructions or 30,000 characters; and a document's tables stop after 60 s of reading. Real pages are far below: 1,391 pages of 88 public PDFs read
+  the same, letter for letter, with and without the limits. The slowest page left: 2.5 s (a table of 72 rows and 40 columns), 4.4 s for one made for it.
+- The rest: a sheet with long column names is in parts again and read in one pass (20,000 rows of 30 columns: 15.5 s before); a SmartArt or the notes of a Word
+  file that are not as they should be cost themselves, not the document; 60,000 tags never closed are read at once (a page of HTML); a note called a thousand
+  times is read once; an Excel cell in the last column costs its own size (1.4 GB before); a Word document in one control with its table of contents is read, and
+  so are a form's cells and rows that are fields, and a table inside a cell; a PDF page turned and cropped stays cropped.
+- Lost: a table on a page that is also a map or a façade, and on a page both turned and cropped (none in the 1,391). Their text is kept, line by line.
+
+## 2027-01-01 (23:11), by day: **LOL Chat's notes and workspace, for LOL Vibe's agent and the Agent box** (branch `explore-notes`, for v0.2.39)
+
+Step 4 of [the plan](plans/EXPLORE_DOCUMENTS_PLAN.md), with the owner's yes to C (21:41) and to its sentence (21:59). A switch in *Documents…*, off at first, for each project and each *Agent* box. The agent keeps its two tools, *search_documents* and *read_document*, which then look in LOL Chat too.
+
+- **One door** (`src/main/chatDoor.ts`): Open WebUI's own tool server, `/api/v1/mcp`, asked from Open WebUI's page, where the person is signed in. Five of its tools, and their arguments, are written in one constant (`LEAVES`). `manage_note` can write: it is only ever asked to `view`, and the model gives a number of ours, never an id or an argument.
+- **An *Agent* box looks there only when a person runs it.** A schedule, a page, a chat or a program gets the folder alone, and the answer says so. In LOL Vibe, a message that the person put on a schedule is theirs, and looks there.
+- **Another Open WebUI** (a tool or an argument gone): the switch goes off with a sentence, and the folder goes on. `docs/spike/runs/owui_notes_door_check.js` is run at each bump of the pin.
+- **A fault of step 2, found by k74:** opened on a selected box, the sheet of the *Agent* box needed Escape twice, because the first press went to the graph and only unselected the box. The sheet now takes the keys as it opens.
+
+Checked: units of eleven files, 228 passed; 33 guards of the door taken out one by one, each seen red; lint; k72, k73 and k74 by real clicks. On the real Open WebUI 0.14.3, no window: the pin check passed (25 requests, 10 to 46 ms). Then the six questions of the first try, in LOL Vibe's own agent on Qwen4: 6 of 6 right, 2 to 13 s each; asked to add a line to a note, it says that it can only read. 47 requests through the door, `manage_note` only ever *view*, and the notes were as they were, dates included.
+
+Not done yet: the same in the client's own window, the whole units and the whole harness. Nobody has tried it on a Mac.
+
+## 2027-01-01 (23:03), by day: **When LlmOnLan refuses a folder, it says why** (branch `explore-notes`, for v0.2.39)
+
+Choosing a whole disk or the home folder is refused with a sentence, and the person read *"no answer from the main process"* instead: `studioDoor()` (`renderer/chat/projects/bridge.mjs`) took an answer that has words and no code for no answer at all. Every refusal of `documents.ts` was hidden that way, and the ones of `capture.ts` (*"The window showed nothing to picture…"*). Found by the harness scenario of step 4, which reads the sentence on the screen. Corrected once, in the shared function.
+
+Checked: a unit that sends each refusal through the page's own door, red on the old bridge, green on this one (units documents, agent-part, projects-bridge, film-panel and projects-scope: 88 passed; k72 passed).
+
+The French bench is whole: Qwen4 45 of 46, Muse Glimmer 1.5 46 of 46 over two runs ([the plan](plans/EXPLORE_DOCUMENTS_PLAN.md) ▸ *Step 1, as it is built*, with how they were counted).
+
+## 2027-01-01 (22:56), by day: **Cline walked in the real VS Code: one step that no reading had found**
+- **How:** `shell/test/docs-pictures/cline.cjs`, VS Code 1.151 and Cline 4.1.30 in a profile of their own on this computer, a stand-in for the farm, every way out refused and written down; nobody had touched the computer for 45 minutes. Twice: the first stopped at a question that the tutorial did not have, the second went to the end.
+- **Found:** before its message box Cline asks *Do you trust the files in this folder?* (**Trust folder**, now in tutorial 76's step 4). **As installed it wrote a file without asking**; with *Edit files* cleared it showed **Save** and **Reject** and wrote nothing before the yes. With VS Code's statistics off it asks three addresses when it starts: `data.cline.bot`, `api.cline.bot`, `models.dev`. Refused, it worked. Its name is the one the gate looks for, `ai-sdk-openai-compatible/`, so the longer wait on a full farm (FULL_FARM_WAIT_PLAN, A) reaches it in VS Code too.
+- **The tutorial** is number 76, with its picture; the report's page of 21:57, which said to read each change "before you say yes", was corrected at 22:45.
+- **Not checked:** the panel on a real farm, a Mac, a farm really full.
+
+## 2027-01-01 (22:54), by day: **The folder of documents, corrected after its review** (branch `explore-notes`, for v0.2.39)
+
+A review of what is on main found nine faults in the folder of LOL Vibe and of the *Agent* box. Each was made to happen by a unit on main's code first (11 units, all red there), then corrected.
+
+- **A slide that has a title alone was lost**, and the model was told that its words are in no document. The same for a scanned page with a title only, and for the end of a title longer than 120 letters. Such a title is a passage of its own now. In the French bench, 9 titles of 4 documents were lost that way, and no question was about them: no miss came from it. Those documents' nine questions asked again on Qwen4: 9 right of 9.
+- **A stick or a network that goes while the folder is looked through** took away the text already read; files that waited were marked as failed for good. What the disk does not say about a file is no longer *gone*, and nothing is read after a look that failed.
+- **One file that broke the farm's answer held up all the others, at every message.** The next one is sent now, those it failed least on first. Two in a row are the farm's own trouble. Three messages at most send such a file.
+- **A short failure of the farm's model (502, 504)** made a scan unreadable for good. It waits for the next message, three times at most too: a long scan whose last page always fails would ask the model that everybody shares for all its pages, at every message.
+- **One folder waiting for the farm held up the texts of another.** Only the farm's requests wait for each other now, one file at a time for all.
+- **In the lesson *An agent with tools*, *Look in a folder…* did not work:** its box keeps the id written in the lesson.
+- **An Undo took the folder's name off the box**, and the warning of the *Publish* panel with it, while the box still answered from the folder. The name is no part of an undo now. *Steps at most* still is: an Undo of a task written before the folder puts 12 back to 6.
+- **Another folder chosen while a program holds a text of the first:** it is refused with the reason, in place of leaving that text on the disk. What is gone of the first one is said, and read again.
+- **Two looks at once:** the sentence *still being looked through* stays until the last one has ended.
+- **The review's question** (a client that starts beside its data folder, with an empty list of graphs: would every box lose its folder?): yes, it would have. LOL Computer then clears no folder.
+- **Checked:** the 11 new units red on main's code and green here; 215 units of nine files (documents, the *Agent* box, Publish, undo, LOL Vibe's agent on the real runtime, the export); lint; `k72` and `k73` by real clicks. Not run: the whole units and the whole harness; a real stick, a real farm that fails.
+
+## 2027-01-01 (22:04), by day: **Strata leaves room on the card for Blender, Unreal or Twinmotion, if the operator asks** (branch `strata-room`, for farm-v0.0.75; not run on a card yet)
+- **Why:** the owner, at 21:41: *"Yes definitely we want this asap"*. Qwen4 held 14.3 GB of their 16, 15.1 during a film.
+- **The setting:** *Leave room for other programs*, in Strata's section: 0 (as before) to what the card can give, 8 GB on a card of 16. Strata, document search and the reader of pictures then work as on a card that much smaller. The three models can be told: Qwen4 and Nano by `--vram-reserve-mib`, Glimmer by `GLIMMER_VRAM_GIB`.
+- **Two things would have eaten the room, seen in the code before the setting was written.** Ollama's model for scanned pages goes wherever the card has space: it is now told to stay in the computer's memory. And the farm counted document search (1.5 GB) only while it was *not* running, though Strata counts from the whole card: with a room asked,
+  every plugin that is on is counted.
+- **With no room asked, nothing changes,** that count included: the owner's card stayed inside its 16 GB so, with one person. Whether two people on a real card of 12 or 16 GB go past it is not known.
+- **The panel** says before *Apply* how much the model keeps (*estimated*), whether the context fits and the longest that does, and what moves to the processor. No speed is promised. Past the most, it says the most. Afterwards: what was asked, and what the card has free.
+- **Tests:** four new ones in `farm/test/run.js`, red first, and one check in `check_extract.py` for the request sent to Ollama. `strata-models.mjs`, a real `lol up` with stand-ins on a card said to be of 16 GB: 45 checks, 13 of them new. Among them: 4 GB, then 7; a size that does not start puts the one before back; the farm stopped and started again;
+  another model; none again; Remove. The panel looked at in two widths.
+- **Not done:** the real Strata on a card, tonight, and the owner's 4080 (HUMAN_TESTS).
+
 ## 2027-01-01 (21:57), by day: **LOL Vibe's two misses on Qwen4: "not chance" was wrong; the name check stays out; p5 in the project would show the faults** (nothing of the product changes)
 
 - **Corrected:** the Cline page and its study said that LOL Vibe's two misses were not chance, from four sketches and six lamps. 48 more sketches: 42 right. The lamp is a true weakness of Qwen4 (11 right of 20 from the agent's own request), and neither our skills nor a line more change it. All of it: RESULTS ▸ *LOL Vibe on Qwen4, the two tasks it missed*.
@@ -17,6 +204,18 @@ commit so the history records that a feature was tested + documented before it w
 - **Found:** the app's look at a page never looks at a p5 sketch, because p5 comes from the internet. With p5 beside them it names 11 of the 18 wrong sketches with the line, and none of the 70 right ones. [VIBE_P5_PLAN](plans/VIBE_P5_PLAN.md), proposed.
 - **The folder of documents, step 1** (`explore-docs`): read whole, sound. Its index is made on the main process: 79 ms for 200 files of 5 pages, 427 ms for 200 of 30 pages, 1.4 s for 200 of 100 pages, written where it is made.
 - **A door described wrongly:** DECISIONS called Open WebUI's `/api/v1/mcp` "read-only". It has 49 tools and some write; it is **our** list that lets only reading through. The whole text of a note comes from `manage_note`, which writes too when asked: our code would always ask it *view*. Said to the owner before anything of it is released.
+
+## 2027-01-01 (21:47), by day: **Look in a folder…: the Agent box of LOL Computer searches your documents** (branch `explore-docs`, for v0.2.39)
+- **Why:** step 2 of [EXPLORE_DOCUMENTS_PLAN](plans/EXPLORE_DOCUMENTS_PLAN.md), approved with it. The owner's yes to the two sentences for [privacy.md](context/privacy.md) came at 21:41 and 21:59 (the second: whoever can run a graph can get what its box found). They are in that file now.
+- **What a person sees:** on an *Agent* box, *Look in a folder…*: the sheet of LOL Vibe, in a small window by the box, with its own words for who can learn what is in the folder. Then the folder's name on the face, and the same progress, list and *Forget*. Tutorial 75.
+- **How:** one folder a box, under the graph's id and the box's together; the graph holds its name only, as a label. The state of `src/main/documents.ts` decides, never the label: a copy, an import, another computer have the name and no folder, and the run stops with a sentence. Two tools, `search_documents` and `read_document`, in the box's own loop; 12 steps where a box has 6. How it works: [computer.md](context/computer.md).
+- **Only a person's run** (▶, *Run*, a *Button*) looks through the folder again and may send a changed file to the farm. The runner had no word for that: `run.person` now.
+- **Measured, the rule written before:** the 20 hard questions of the French bench through the box's own code, one time each: **Qwen4 20 right of 20** (3 to 31 s), **Muse Glimmer 1.5 20 of 20** (9 to 47 s). On each, 14 by the bench's rule and the 6 without an answer read by hand, their figures looked for in the texts. `docs/spike/runs/explore_box.mjs`.
+- **`k73`**, by real clicks: the sheet, the reading, ▶ that sees a new file and a run with nobody there that does not; where the folder is, looked for in the saved graphs, the pictures, an exported file, the undo and what MCP reads: nowhere. MCP cannot fill in the setting. A copy is refused. A deleted box's text is cleared.
+- **The answer names the documents and passages it looked at, and holds none of their text** but what the model wrote: the first version kept the first 300 characters of each find, which stayed in the graph after *Forget* and went to whoever runs the graph. Red first.
+- **Guards:** 28 taken out one by one, 28 red.
+- **Found on the way:** the plan said that what is in the folder never goes to a page on the network. True in LOL Vibe, false here: a published graph answers from it. The sheet and the *Publish* panel say so.
+- **Left:** the whole bench in LOL Vibe, the whole unit run and the whole harness (after 23:30); a Mac; OneDrive; 200 files; the box with the farm's real reader.
 
 ## 2027-01-01 (17:40-21:45), by evening: **Unreal: is it the model, or what stands between them?** (branch `apps-models`, no product code)
 
@@ -39,6 +238,18 @@ three tries each, 36 in all, the rules written before the first. The tables, the
 - **Nothing to install:** pymupdf finds the tables by itself, 45 ms a page; 2 s for a plan of 20,000 lines. One page at a time, because an older pymupdf keeps the page in globals.
 - **Tests:** `check_extract.py` has a table on a straight page and on a turned one, red on the old reader. The whole farm suite was not run (after 23:30, one heavy program at a time this evening).
 - **Not done:** a client, a PDF in columns, tables drawn without lines.
+
+## 2027-01-01 (21:00), by day: **Documents…: LOL Vibe's agent looks in a folder of documents** (branch `explore-docs`, in no release yet)
+- **Why:** the owner's yes of 18:53 to [EXPLORE_DOCUMENTS_PLAN](plans/EXPLORE_DOCUMENTS_PLAN.md), step 1. **Its release waits for the owner's yes to the sentence for [privacy.md](context/privacy.md)**, which is not in that file.
+- **What a person sees:** in a project's **⋯**, *Documents…*: a folder is chosen once, a sheet says what it holds and where it goes, *Read them*, *23 of 76 read*, *Stop*, *Forget this folder*. The steps of a reply name the document that was opened. Tutorial 75.
+- **How:** `src/main/documents.ts`, one module for step 2 too: a folder by a key, `ask(key, what, args)` for a model. Two tools for the agent, only in a project that has a folder; `terms()` and `bm25` of the web search. How it works: [client.md](context/client.md).
+- **The plan had it wrong once:** *Forget* did not delete all the text. dsh writes what its tools answer in its own session logs, for 30 days. They go with the folder now, and the project's agent starts again. Seen on the real runtime: after *Forget* the next agent knows nothing.
+- **Guards:** a whole disk, the home folder and LlmOnLan's own folders; links and junctions, in the walk and again just before a file is opened; a document named by its number only; a late answer after *Forget*; Stop, one file at a time, 200 files. Each was taken out of the built code, one by one, and turned a unit red. Two checks did not see it the first time and were made sharper.
+- **Found while thinking of the owner's Mac and of a school on Microsoft 365, seen red with a stand-in, not tried on either:** a name with accents would have been taken for a link if the Mac gives it back in its other form, and so would a file that OneDrive keeps online.
+- **A folder on a network that is gone held the message, and the whole of LlmOnLan with it** (one place was asked for its name in the way that waits): three seconds at most now, and the answer says that the folder is still being looked through. Red first, with a folder that never answers.
+- **With a real model, in LOL Vibe's own agent** (real `studio.ts`, `documents.ts` and dsh, the reader's answers of today played back): ten of the French bench's 46 questions, one time each: **Qwen4 10 right of 10** (4 to 17 s), **Muse Glimmer 1.5 10 of 10** (9 to 69 s). On each, 8 by the bench's rule and the 2 without an answer read by hand; in one of them Muse Glimmer says rightly that it is not there, and gives the museum a second name that no document holds. In the real client, with the farm's real reader: five public documents in 1.1 s, two questions, both right, and the folder as it was.
+- **`k72`**, by real clicks: the sheet and its *Cancel*, the reading, its *Stop* and *Read the rest*, the list of the files, *Forget*. Its first run was refused by our own wall, and rightly: the harness kept its data folder around the person's. The refusals are units, and the agent's two tools a unit on the real dsh.
+- **Left:** the whole bench on two models, the whole unit run and the whole harness (after 23:30, the card's rule of the evening); a Mac; OneDrive; 200 files in the real client.
 
 ## 2027-01-01 (20:59), by day: **Muse Glimmer fills a forced form at random: the engine's fault, repaired on our side twice** (branches `next-240` `8ca6f1ff`, `farm-075` `dc21261b`; nothing released)
 - **Found by** the export's tests: two boxes of LOL Computer gave nonsense on the Glimmer Spark. **Measured** ([RESULTS](spike/RESULTS.md) ▸ *A forced JSON form on Muse Glimmer 1.5*): with the form forced by the engine, 40 yes/no right of 72 and no usable
@@ -74,6 +285,27 @@ three tries each, 36 in all, the rules written before the first. The tables, the
 - LOL Chat already finds its own notes and knowledge bases, nothing switched on: six questions, six right (Muse Glimmer 1.5, one time each).
 - **Found on the way:** the coding agent's first message tells the farm's model the project's full path, which often has the account's name in it (`studio.ts`, `initialize` with `cwd`; LOL Vibe and LOL Motion alike; seen in a recorded request). `privacy.md` does not say it. A sentence is proposed to the owner; the page is theirs to change.
 - The owner's page: [reports](reports/), *explore-a-folder-of-documents*. Two questions: the notes and workspace from LOL Vibe and LOL Computer (A, B or C), and the two sentences.
+
+## 2027-01-01 (20:01), by day: **Show me and Ask in the Docs, for v0.2.39: what was checked**
+- **Show me** (COMPUTER_USE_PLAN steps 1 and 2): under a tutorial's step, a button that puts an orange ring round the real button, opens what has to be open first, or says what is missing. The ring goes with a press or Escape, and nothing is sent. In LOL Chat, which is Open WebUI, no ring: the tutorial's own picture. **102 places asked in the real client, all right** (from the tab and from the Docs' window). Tutorials 14 and 63 to 72 have theirs too; the rings of the film and project tutorials are still to be compared with their pictures.
+- **Ask** (step 3, with sentence A in privacy.md): the question and the tutorials' text go to the farm's model, which gives back a tutorial and a step, or none. The bar was 16 of 20 tutorials, 14 of 20 steps, 4 of 5 questions without an answer. **Qwen4: 19, 16 and 5 (2.3 to 2.7 s). Muse Glimmer 1.5: 17, 15 and 5 (6.1 s).** Twice the same at temperature 0. **Asked again the same evening with the form in words** (`next-240` `8ca6f1ff`: Glimmer fills a forced form at random), twice: **20, 17 and 5** both times, 7 to 9 s.
+- **Three faults of ours, found by looking at it in the real client:** Ask was always *paused* there, because LOL Vibe's page counts as hidden while the Docs are shown; the product asked without a temperature while the trial had 0; and the step it found was out of sight, pushed away by the tutorial's picture, which loads after (in sight for 3 tutorials of 72, now 72 of 72, in a hidden window with a stand-in answer).
+- **Not checked:** the twenty-five questions typed one by one in the real client; a Mac.
+
+## 2027-01-01 (19:57), by day: **a scene to take in your hands, for a Meta Quest 3** (branch `quest-hands`, for v0.2.39)
+- **Why:** the owner, on this morning's page about the headset: "I would like to see and have an example for a more complex scene and with hand tracking."
+- **The example** (`shell/assets/skills/webxr-quest/hands.html`, one file and the bundled three.js): a stage designer's model on the real table. Ten pieces to pinch, carry and put down (a staircase, two columns, a ball, an arch, a gold disc, three trees, somebody in red); each falls on what is under it. Two hands scale and turn the whole, or one piece when both hold it. Two buttons for a fingertip (morning, noon, evening, night; start again). Five footlights wake up under an open palm. Controllers do it by their ray, the mouse on a screen. No sound.
+- **What its hands read:** the 25 joints for the fingertip and the palm, and the browser's own pinch (`selectstart`, `selectend`), which Meta's page says a hand gives as a controller's button does ([Meta, hands](https://developers.meta.com/horizon/documentation/web/webxr-hands/); [W3C, WebXR Hand Input](https://www.w3.org/TR/webxr-hand-input-1/)). A pinch with the palm turned to the face belongs to the headset: the page asks nobody to do it.
+- **It holds on the real table by three things,** each seen on the stand-in and none in a headset: the model is put on the table that the headset knows (`plane-detection`, else in front of the person); the shadow is drawn on that table's own rectangle and stops at its edge; everything is counted a little nearer than it is (1 cm at 50 cm, 4 cm at 1 m), so that a measured depth that trembles does not eat the model where it touches the wood: with a depth that trembles by 8 mm, 0 points of the picture change, 4,285 without.
+- **Its budget:** 77 drawing calls and 90,664 triangles at most, 3 lights, one shadow, with both hands in view (counted by three.js on the stand-in). The limit the skill gives, 100 meshes, 100,000 triangles and one shadow, is **ours**: Meta's pages on WebXR give no number. 72 images a second is for a real headset to say.
+- **How a person gets it:** by asking, in LOL Vibe (tutorial 71 gives the sentence). No gallery. The page is longer than a `SKILL.md` may be (10,240 bytes) and the fence keeps the agent out of the skills' folder, so the agent's tool `files` has one door more: `copy` from `skill:webxr-quest/hands.html`. Only an `.html` page beside the `SKILL.md` of a skill that is on, never through a link, never over a file that is there.
+- **The agent starts any other scene from a second page, `hands-start.html`:** the same hands, mouse and headset, and a small scene to replace. With the example itself as its start it had to quote the whole stage to take it away: up to 54,869 tokens and 20 minutes for a scene. With the short one, the two still lifes cost 9,394 and 18,976 tokens, 3 and 6 minutes. A unit test holds the two pages equal but for their scene.
+- **Measured** on Qwen4 with four requests, two in French and two in English, twice each (RESULTS ▸ *LOL Vibe: a scene used with the hands*). With the skill of before, **0 of 8** pages are right once hands, controllers and a mouse are played in them: 6 have nothing for the mouse, 3 nothing for a controller. With the new one the code of 8 of 8 is right, against 4, and in all eight the hands are ours to the letter. Played in the night of 2 January (00:05 to 01:04): **8 of 8 right** in mixed reality, the four asked for in VR right in VR too, nothing for the client's own page check to say, the ball of `t41` still hidden: **kept**, by the rule of the plan. The gain is in what works, not in cost: 19,149 tokens a page against 18,771, 347 s against 250. To change the example itself by the tutorial's last sentence takes 9 to 14 minutes (four runs, 23,673 to 42,508 tokens): the tutorial says so. The price: a word in 3D letters costs half as much again, 38,403 tokens, for the model draws each letter.
+- **Found on the way:** a planet's name written on a sprite froze the page in the headset (three.js throws at a ray without a camera). One line in our page, a check, and the same scene is right.
+- **The stand-in for the headset** (`docs/spike/ide/pictures/xr-standin.js`) has two hands of 25 joints that move, a room with a table, a depth that can tremble. `xr-look.js` plays the scene and takes its pictures; `xr-hands.js` does the same gestures in any page a model wrote and reads the result in the scene. With the taking removed from the scene it says so: nothing taken, nothing scaled, controllers and mouse nothing.
+- **Tests:** units `skills` (the two pages' code compiles, on what our r187 has; they are equal but for the scene; what the skill names is there) and `agent-files` (the door: red on the build of before).
+- **The docs' pictures** can be taken without the graphics card: `LOL_HARNESS_NO_GPU=1`, as in the harness.
+- **Only a real Quest 3 will say** (HUMAN_TESTS 71): that the pinch takes the piece one wanted; that the depth hides the model behind a real hand cleanly and that the 1 to 4 cm are right; that the shadow sits on the wood; that it runs at 72 images a second; that the buttons are at the right place for a real finger.
 
 ## 2027-01-01 (19:52), by day: **Cline, tried on both Sparks: right, slower than Claude Code, and its company has just gone to Replit** (nothing of the product changes)
 
@@ -164,219 +396,6 @@ The small cards imitated inside the PRO 6000 were too kind (151 to 180 tokens a 
   with a visitor there, a program on `::`: the same address each time but the last. **Not checked:** a Mac, Linux, a headset, Windows' firewall (off on this computer).
 - **What the address protects:** nothing has changed there, it has no secret in it, only this computer's address and the number. What changes: an address given last week opens the same project again when the person shares it again; until now it opened nothing.
 
-## 2027-01-01 (09:52), by day: **a shot as long as its voice lasts 3 seconds on another computer: why, and what it needs** (branch `leftovers`; nothing changed)
-
-- **Made to happen** without a window: the real share and the real `load()` of `lol-film.mjs`, a film of one shot with `sound: 'refs/voix-1.wav'` (6.24 s) and no `seconds`. Here the voice is there and decides the length. From the share the voice answers 404, and the shot gets 3 s.
-- **Why:** the share never gives `refs/` (the owner's choice, review 2026-12-03 M2), so the page takes the voice out (`mute`), and a shot with no voice and no `seconds` lasts 3. [client.md](context/client.md) says so already.
-- **Not a line to write in the shared list:** there is no shared copy, `film.json` goes out as it is on the disk. The list does not name the voice either: the shot's own program does.
-- **What it needs:** for the share alone, `fileServer` (`studio.ts`) answers `film.json` with the length of each sound of `refs/` that the program of a shot names, read by Mediabunny, which we have and which reads a `.wav` in Node (tried: 6.24 s; not tried: `.mp3`, `.ogg`, the packed client). The length goes in a field of its own: written in `seconds`, it would win over the `seconds` of the shot's program. `lol-film.mjs` takes it where it now takes 3. Some fifteen lines, a unit on the share, a voice in `k67`.
-- **For the owner first:** the network would then get one thing read from a file of `refs/`, its length.
-- **Meanwhile:** a shot with its *Seconds* written in the list lasts the same everywhere.
-
-## 2027-01-01 (09:52), by day: **LOL Motion: a hand, in the film library: it holds, it opens, it points** (branch `a-hand`, for v0.2.40)
-- **Why:** "Une main casse un œuf au bord d'un bol" failed on the hand in the three films of today's bench: a black club with two dots, a red dome, a black blob cut by the picture, in the words of readers who knew nothing. The farm's model draws it from outlines. In last night's three it was a white fist, then twice a disc with three bars for fingers, its egg behind them or beside them: nearer, and never a thing held.
-- **What:** one more subject, `hand`: a palm, four fingers, a thumb apart, a sleeve. `hold: egg` takes what `k.put` takes, a name or a drawing. Palm and fingers are behind the thing, the thumb and the fingertips in front of it. `pose: 'open'` lets go, `'point'` touches `x`, `y`. `face: -1`: it comes from the right.
-- **The arm always goes past the edge**, whatever the size, the camera or the turn: its length is worked out from the picture. As a figure of *Matter and light* the arm is short, with a round end, for a figure is measured with its arm.
-- **What it holds is measured and made to fit.** The first version trusted the guide's rule (a drawing is 300 high). In the first film the model drew its egg 128 high: it lay under the thumb, too small to be held. Now the outlines are measured once, at a fixed moment, so that the hand does not tremble with the steam of a mug. An egg is then `size` high, its foot on `x`, `y`, as when it is put alone.
-- **That first film (main-1, the first version):** the hand is a hand in the two shots that have one, and the model wrote it by itself (`hold: oeuf`, then `hold: oeufFendu` with a `turn`, then `pose: 'open'`). The egg is small under the thumb. The check said "the title goes over the hand" where 100 points were empty above it: the box it is told was as high as a pencil. It is 180 high now. **Films with the corrected hand: not made yet.**
-- **The same film asked three times with the corrected hand (10:07; the model and the guide alone: no client, no check, nothing drawn):** once it wrote `hold: oeuf` in the first shot, then a hand that holds nothing beside an egg drawn apart at the shock; once it stopped after the list and `look.mjs`, without a shot; once it drew a hand of its own, `mainAEcru`, though the name is in the list. So the hand is not used each time.
-- **The guide** gains two lines and a name, and stays under 10,240 bytes. What went for it: words that said a thing twice (the list of what the kit has, a heading's call that nobody writes, numbers in the comments of the example, "explaining, a lesson"). "Grain" and "a message" went too at first and are back: they said something.
-- **Seen:** every pose, an egg, a pencil, a mug and a phone held, in the seven flat styles and on the blackboard; 90 and 540 high in a film's place; a small egg, a plate, a brush, a flower, a heart, a book; four figures in *Matter and light*.
-- **Tests:** one unit, red without each of its parts (no hand, no thumb or tips in front, a short arm, a long arm in a figure, a thing not measured, nothing held in a figure). `lol-motion`, `skills`, `lol-stage`, `lol-cells`: 78 green; the lint: 0.
-- **Not done:** `k47` (every subject in every style, in the client): no window was free. The guide of *Matter and light* does not name the hand, and that style's check still says "only a person has a pose" of a hand with a pose (`lol-stage.mjs`). An arrow put on a hand (`k.mark(g, 'hand')`) counts its arm.
-
-## 2027-01-01 (09:51), by day: **a 3D model of an old French program was refused as if it were broken** (branch `leftovers`, for v0.2.40)
-
-- **Made to happen in Blender 5.1:** an `.obj` whose `.mtl` names `matière.png` in Windows-1252. Blender keeps the bytes of the name and finds no file; Python cannot read them, and `bring.py` stopped there (`exit 3`). The person read Blender's last line, which says nothing of it.
-- **Corrected** (`old_names`, `bring.py`): the name is given as it was meant, and looked for where it says and beside the model. The picture comes. One that is not there is told by its right name, with its accents.
-- **The `.mtl`'s own name in Windows-1252 is still refused.** Blender opens neither the name nor a name near it, so the model would be pale without a word. What to do is said as before, without *it is broken, or not a model*.
-- **The guard against another computer only got stricter.** The look at the `.mtl` is the one of before. A second one reads it without its NULs and with the lines that go on put together: an address in UTF-16, or cut in two, was taken until now, and is refused. And the name given back to Blender is asked first whose computer it is on.
-- **Heard with the pipes of this computer,** 27 ways to write the address (Windows-1252, UTF-16 with and without its mark, a NUL, a line that goes on, slashes written too long in UTF-8). Blender alone, given 23 of them, asks in two: the plain one, and a NUL before it. Through `bring.py` nobody is asked; 21 are refused. The six others are no address (a wrong byte between the two slashes, a slash that is not one): the crash stopped them before, now the model is taken and the picture is said to be missing.
-- **Not touched:** a folder of one accented letter before two slashes (`Mes modèles à\\bois.png`) is refused as another computer, in UTF-8 as in Windows-1252: an accent there can be read as a space.
-- **Checked:** `own-blend` 14 of 14, red on the script of before and with the repair of the names taken out; the real Blender on 15 models (the picture is inside the copy, with its size and colour); the 11 model kinds of `docs/spike/runs/blend-addresses`, 0 wrong. **Not run:** a Mac, where a wrong name may open another way; a file of a real old program; the whole units.
-
-## 2027-01-01 (09:45), by day: **the line that says the agent's memory was shortened could be lost too** (branch `leftovers`, for v0.2.40)
-
-- **The same fault as `k65`** (07:13 today), in its other half: when dsh only shortens the long results it had read, the line under the reply was lost if the end of the reply was read first. A person should see it: the agent no longer has the whole of a file it read, and the line was written for that.
-- **Corrected a word of 07:13:** it said that nothing on stdout tells of a shortening. dsh's stdout carries every event of a session, `compaction/prune` too, one for each result. The plugin says one word for all of them, and for the summary when it follows at once.
-- **So that word now says for how many events it answers** (`of`, `agentMemory.ts`), and `studio.ts` takes as many from what is owed. The end of a reply waits two seconds at most, as for a summary.
-- **Checked:** `agent-memory` 14 of 14. Red on the code of before: the word 1.5 s late, and never told (the reply ended after 3 ms). The real dsh with a scripted model that reads three long files: 35,383 tokens to 15,565, one line, the end held 13 ms. With a word that answers for one event only, the reply waits 2 s and two units are red. **Not run:** the whole units, the harness.
-
-## 2027-01-01 (09:21), by day: *Pull*, *Save* in the Code tab and a change by hand no longer write over each other's work (branch `pull-and-save`, for client v0.2.40)
-
-The two doors that `film-races` had seen and not corrected. Each loss was made to happen first.
-
-- **The Film tab opened while a *Pull* works: real, and a person can do it.** A Pull takes as long as the network. The film opened meanwhile read the list of before and never read it again; the next change by hand wrote that list over the one pulled, and the other person's shot was gone from the film (it stays in History). The agent, sent a message meanwhile, began on the files of before too. Now a Pull is a write by the person's hand, as *Go back* is (`writeByHand`): the film and a turn wait for it, and the film says *Working…*. New scenario `k51-u` (the Pull is a stand-in, 1.5 s: a real remote wants https): red on the old code, the film alone and the agent alone, then green.
-- **A change by hand that lands as the Pull's files come: real, found on the way, and worse.** `git.pull` moves the branch, then brings the files; a file changed meanwhile stops them there. The next version, on the branch moved, then put every old file back over all that had just come, and the next Push sent that to the server (tried: their shot was the old one there). Measured on the real code with a real git server, a change by hand each millisecond around the server's last answer, all of it undone: 12 of 85 on the old code (from 60 ms before to 24 after), 0 of 65 now (from 40 before to 24 after). A file saved in the person's own editor has the whole of the network's time to do it, for no version is made of it then (the same unit shows it). In `projectGit.ts` the files now come in the project's line of versions, and when they cannot, the branch goes back where it was: the Pull is refused, and the other person's work stays whole on the server. New unit, on the real git server, red then green.
-- **Save of `film.json` in the Code tab, then the Film tab or a message before it is written: real only on a slow disk.** The write takes 3 ms here (15 writes, 4 at most); a person is not that fast. With the write held 60 ms the film's next change wrote the old list over what had been saved, and a turn began on the old one. A Save now counts as a write by hand. New unit, red for the film alone and for the turn alone, then green. The unit's stand-in for the app kept the listeners of a panel that was closed; it no longer does.
-- **Save pressed while *Go back* works** had the same hole, for any file: the tab said *Saved.*, *Go back* wrote over it, and the text in the editor went too. Most often a version still had it; at one moment of eleven tried, in a small project and in one of 60 MB, none did. The Save now waits for *Go back*, also in a Project tab left and opened again meanwhile; it is refused with the reason, and what was typed stays in the editor. New scenario `k51-v`, each half red then green.
-
-**Chosen:** a Save does not wait for a Pull, which can be long: it is written at once, the Pull is refused, and the work is kept, as before. **What changes for a person:** a message sent during a Pull waits for its end, in LOL Vibe too, and so does a *Go back*. Stop, pressed in that wait, is heard at the end of the Pull (tried). It does end: on Electron's own Node a server that sends nothing was given up after 5.0 s (Node's own limit on silence); one that keeps sending is waited for, 7.5 s for 20 MB of pictures and 22 s for 60 MB from a git server on this computer. Two empty buttons under the list, there until the film is read, are hidden.
-
-**Seen, not touched:** a file written in the 2 or 3 ms when a Pull writes that same file is still written over (3 of 65 above; 2 of 24 on the old code; with files of a few words, not measured with larger ones). A Pull stopped halfway, by a file that another program holds, leaves the other files as the other person's, on the branch of before: the next version takes them as this person's own, and the next Pull and Push are refused, for both sides have changes (tried). The server loses nothing; before, that one file was undone there.
-
-**Checked:** lint; the whole chat unit run (2,633 passed, 0 failed, 1 skipped); the scenarios of k51 (22), three of k24, k58, k59 (2) and k64, 29 of 29 in one client; after the last changes, the unit run again (the same figures), twelve of those scenarios, 12 of 12, and the two new ones 5 times more, 10 of 10. **Not checked:** a real Pull from GitHub, a Mac, Linux, the packed client, a farm's model (the harness has a stand-in).
-
-## 2027-01-01 (09:20), by day: **LOL Motion: two words in the agent's guides, each for a fault counted in real films; and neon measured with a graphics card** (branch `next-240`, for v0.2.40)
-- **A ray of light is seen through.** "Le matin pose sa lumière sur la table" came out as a solid yellow bar over the board or the table in five poems of the farm's model out of the six of today's and last night's benches (the sixth drew no light). The kit could do it (`k.shape(…, { soft: 0.35 })`, as its own desk lamp does) and the guide did not say so. Seen in the seven styles and the blackboard: a ray in each. A unit holds both: seen through in every flat style, and written in the guide. Whether the model uses it: the same poem is being asked three times again.
-- **A movement that comes later:** the guide of *Matter and light* gave `spring(t - 0.12, …)`, without its numbers. In 14 films the model filled them as "seconds, bounce" and lost `from`: its own comments say so ("la première feuille", "puis la deuxième"). It now reads `spring(t - 0.12, 0, 0.6, 0.3)`. The library takes the numbers as before: with three of them, `spring(t, 0.3, 1)` is written and right too. Not measured on new films: one film in six had it, so three films would show nothing.
-- **Neon with the graphics card on** (this computer, 1920 × 1080, median): a town 1,363 to 74 ms a picture, words 1,176 to 28, a chart 522 to 23; drawn small, as the player does, 38 to 20, 18 to 4, 10 to 4. `papier` is the same before and after. 14 pictures compared: 0.04 % of the points differ at most. So the card did not help at this size: what was slow was the sheets, not the drawing.
-
-## 2027-01-01 (08:54), by day: **LOL Motion: without a graphics card a picture in neon took 0.5 to 1.4 s, where the other styles take 1 to 51 ms; now 22 to 78 ms on the same three shots, with the same look** (branch `neon-weight`, for v0.2.40)
-| Milliseconds a picture, twice | A town, two people, a bike | Words | A chart | Glows or shadows in it |
-|---|---|---|---|---|
-| `affiche` | 12, 9.5 | 5.7, 6.4 | 6.5, 6.5 | 0, 0, 0 |
-| `papier` | 21, 25 | 16, 14 | 8.6, 7.1 | 147, 23, 25 |
-| `riso` | 22, 26 | 10, 11 | 11, 11 | 0, 0, 0 |
-| `carnet` | 27, 26 | 3.6, 3.7 | 5.1, 5.1 | 0, 0, 0 |
-| `argile` | 51, 48 | 12, 12 | 12, 12 | 401, 0, 19 |
-| `bd` | 11, 10 | 17, 15 | 3.6, 3.3 | 0, 0, 0 |
-| `matiere`, drawn flat | 4.6, 4.3 | 1.0, 1.0 | 1.0, 1.0 | 0, 0, 0 |
-| **`neon`, as it was** | **1,361, 1,381** | **1,206, 1,305** | **522, 520** | 272, 250, 110 |
-| **`neon`, now** | **78, 70** | **33, 28** | **23, 22** | the same |
-
-(1920 × 1080, by the processor. The whole measure: [RESULTS.md](spike/RESULTS.md) ▸ *What a picture of each style costs*.)
-
-- **Why:** neon is the only style that draws its glows in the mode `lighter`. Chromium then makes two sheets for each, as large as all that may be drawn on. Nothing said less than the whole picture, so the window of a house, about 50 points wide, took two sheets of 1920 × 1080 for each of its two glows; 544 sheets for a town with two people. Read in Chromium's code, then measured: 4.6 ms for one small circle, 0.13 ms inside a box of its own.
-- **Changed:** `round` in `lol-styles.mjs` keeps the drawing inside the box of the outline, of the letter, or of the line that shines (`glow: true`), and as far as its light goes. 17 to 46 times faster on these three shots; 3 times where the outlines are as large as the picture (a classroom seen from near, the sea), which still need whole sheets. A film of three shots is checked in 1.4 s in place of 33 s; the one of `k51-b`, in 0.45 s in place of 8.6 s.
-- **The same look:** 104 pictures of 112 are the same point for point (all the styles, seven shots, two moments), the words and the chart in neon among them. In the town 0.04 % of the points differ, by 3 of 255 at most at one moment and 13 at the other. The worst found is one row of points under a cloud, by 35: both pictures looked at whole, 1920 points wide, I see no difference.
-- **Also:** the page's check drew the bare ground of the style again at each look, to know whether the shot draws anything. It now asks until something is seen. 4 to 14 % of the check's time. No other picture was drawn for nothing in the films measured: the first look of each shot is drawn twice on purpose (*the same moment, the same picture*). Not measured: a shot with a text that is hard to read is looked at again from its start, with a ground behind the text.
-- **Held by a unit** (`lol-motion.test.mjs`): in neon, the sheets asked for a person, a line and two texts make less than a twentieth of a picture each, those of a word that shines less than a tenth, and none cuts its light. Red on the old code: 74 glows, 74 whole pictures. It counts, and times nothing.
-- **Runs:** build; all the units: 2,632 passed, 0 failed, 1 skipped; lint 0; `k51-b`, `k51-d`, `k51-e` and `k59-a-word-typed-over…`, by the processor: 4 of 4. The box of words that shine came after these: the units of the films and lint again, and `k51-b`, green.
-- **Not checked:** with a graphics card (speed, look), which is how most people will see it: one look at a film in neon on a card or on the M1 before v0.2.40, a Mac, a school laptop, the .mp4 (by the count, a second of film in neon is 120 pictures: two minutes and a half before, by the processor). Whether this is what ends the graphics process of GitHub's Mac during `k51-b`: likely enough to look at its next runs, not shown.
-
-## 2027-01-01 (08:52), by day: LOL Motion: the calls that did nothing and said nothing, counted in real films and corrected (branch `calls-that-do-nothing`, for v0.2.40)
-- **What was looked at:** 3,995 shot programs on this computer, 822 different ones. Without ours and without copies: 411 written by the farm's model in 81 films, and 75 films in one file (355 shots) that it wrote while Matter and light was being made. 156 films: 82 in Matter and light, 66 drawn flat, 9 with 3D (one film has two kinds).
-- **How:** each film ran alone in a Node process with no right to write, to start a program or to use the network (tried first: each was refused). Each call was compared with what the library reads, at 13 moments of each shot. A test film of ours with wrong calls of each kind proved that the checker sees them.
-- **What does nothing and said nothing.** "Written so" counts every shot with the call; "lost" the shots whose picture was wrong for it:
-
-| The call | Written so | Lost | What was lost | Now |
-|---|---|---|---|---|
-| `spring(t - 2, 0.4, 0.3)`, read as "0.4 s long, bounce 0.3" | 14 films, 56 calls | not known | it starts 0.4 s late and lasts 0.3 s | **not corrected, to decide:** from the numbers alone the library cannot know |
-| `lampColor` or `bloom` beside `more`, not in it | 13 films, 30 shots | 12 films, 28 shots | a blue lamp was the usual orange | read there too |
-| `mirror` inside `more`, not beside it | 9 films, 13 shots | 6 films, 8 shots | the floor did not reflect | read there too |
-| `melt([a, b], p)`, both things in one list | 3 films, 4 shots | the same | both drawn one in the other, nothing melted | taken as `melt(a, b, p)` |
-| a `pose` that does not exist, or given to a robot (Matter and light) | 2 films, 2 shots | the same | they stand still | said by the check |
-| `title.x`, when a title gave back `left` and no `x` | 1 film, 1 shot | the same | a whole line of text never drawn | `x` and `y` are given back |
-
-  Harmless: in one film `bloom` was in both places; in five shots a word lies on the floor, which never reflects then.
-- **Why taken, and not said:** in four of the five corrected the meaning is sure and the word is right, only its place is not; a sentence would cost the agent a turn. A pose has no such reading, so it is a sentence of the check, beside the one for a `kind` or a `matter` that does not exist. No option is new, and no skill changed.
-- **Films that were right are the same:** every film here, copies and our six ready ones too (250, 1,081 shots, six moments each), was drawn with the library before and after, each call to the canvas and to the graphics card compared; of a shot in 3D only what is drawn over it, its library did not change. Two films do not open (one list with no shots, one program cut short). 41 shots differ, all with one of these calls; none of them stops, before or after. One shot is told something new, and rightly (the robot that waves).
-- **Counted, not corrected:** a drop described as `{ size, color }` and put with no name is drawn as a tiny person (1 film, 5 shots): the flat kit can only stop the shot, which is worse for a film already made. A robot's `pose` in a flat film (1 film, 4 shots): the same. Lamps given names of their own inside `more` (1 film, 3 shots). Six links of a chain all in one place, because the part given to `around` stands on the axis (1 film). `low: true` on a shot (1 film). A named thing that is never in the picture, without a word of it (2 films: a drop, the head of a printer; why was not looked into).
-- **Already said:** a place or a size that is not a number (4 films), `matter: 'wood'`. **Not said:** one such picture at the very start of two shots, which the check does not look at, and a `fall` given no height (1 film). The check says a `matter` that does not exist alone: the pose `reach`, in that same shot, is said once the wood is corrected.
-- **3D and the rest of the flat kit:** no wrong call at all in the 50 shots in 3D; in the 326 flat ones, only what is above, and three numbers drawn above the picture (1 film).
-- **Checks:** units 2,635 passed, 0 failed, 1 skipped; the four new ones are red on the library before. Lint clean. Harness: `k51-j`, `k51-d`, `k51-e`, both `k47` (every subject in every style), `k63`, `k64` and `k68`, green in one client. Seen by eye, before and after, on three small shots of ours written with the wrong calls: the lamp is blue, the floor reflects, and the box has become the ball in place of holding it. The model's own films were not looked at again by eye, and no new film was asked of the model.
-
-## 2027-01-01 (07:57), by day: LOL Vibe: a page that asks with `prompt()` is no longer silently broken; *Go back* works in a project with a link; a killed command's folder is cleaned (branch `vibe-small`, for the version after v0.2.39)
-Three faults that were written down and not corrected. Each was made to happen first.
-
-- **`prompt()` in the Preview.** The month page of the browser measure asks for its notes with it. Tried in a frame made as the Preview is, Electron 45.7.0: `alert()` and `confirm()` reach Electron, which has a box for them (read in its code; the box itself was kept off the screen); `prompt()` throws *prompt() is not supported* ([Electron's code](https://github.com/electron/electron/blob/main/shell/renderer/window_setup.cc); the docs pages opened say nothing of it). So the button did nothing, and nothing said why: the page check runs a page, and presses nothing.
-  - *The agent* is told by the check that already follows each of its writes (`CHECK_JS`), when what it has just written calls `prompt()`. Not a clause in a skill: no skill of ours is about an ordinary page, so the clause would have had to go in every request, and this costs nothing until it happens. The word alone in a comment, a page's own `prompt`, and an edit beside a `prompt()` of somebody else's say nothing. Held on the real dsh too: the sentence is in the tool's answer that the model reads. With the farm's Qwen4: asked three times for that month page, it wrote a `<dialog>` by itself each time, so nothing was said; asked twice for the same page *with prompt()*, it was told once each time, put a `<dialog>` in its place and said so, in 35 and 36 s.
-  - *The person* reads one line above the Preview when the page calls it: it works in a browser, and the agent can put a field in the page. The preload hears the page's error and tells the app's page (`TELL_PROMPT`), which listens to the Preview's own frame only. *Tried first and thrown away:* a `prompt()` of ours in the frame. Electron puts its own there after the preload, so ours was never called; a probe of the real preload showed it, and the units did not.
-- **Go back** stopped in every project with a link to a file (a Mac, or Windows in developer mode), even one that no version had changed, and said *delete that link first*. Who did so had worse: the version wrote the link's address in a plain file of its name. Now a link, and what is behind one, is neither written, nor taken away, nor made again; the other files come back; a message names the links that are not as they were in that version. What it gives up: a link that is gone does not come back.
-- **The folder `lol-command-…`** of a LlmOnLan killed during a command goes at the next command, when it is over a day old (`sweep`). Safe, because a command has two minutes and ends with LlmOnLan; by its exact name, a folder and never a link, through `removeTree`. Commands are still not offered.
-- **Runs:** units `project-git` 17, `agent-command` 14, `studio` 88, `shell-main` 130, all passed (before: 2, 1 and 1 failed in the first three); lint 0. All the units in one run: 2,626 passed, 0 failed, 1 skipped. Two new scenarios in `k24`: the one of *Go back*, red with the old code; the one of the Preview, its page pressed by a real mouse click, red without the preload's line and green with it (its first red, on the old code, proved nothing: it failed in the same way after the first correction). The harness has a preload of its own, with the same lines; the real one was tried by a probe. With the rest of `k24`, `k32`, `k36`, `k58` and `c3-sandbox-webrtc`, 16 of 16.
-- **Not checked:** a Mac (its checks run on GitHub), the packed client, the other model (Muse Glimmer), and the Preview of a page in a plain chat answer.
-
-## 2027-01-01 (07:56), by day: LOL Motion: two small races corrected, and what comes at once in the films looked at (branch `film-races`, for the version after v0.2.39)
-
-Three faults that were written down and not corrected.
-
-- **A message sent before the film's list is written gave back what the person had just taken out.** A change made by hand is on screen at once and on the disk a moment later; a turn kept, as the list to give back at its end, the one on the disk. The panel knew its last write, the turn did not ask, and the panel is gone at each change of tab. Now one promise a project (`writeByHand`, `lastByHand` in `projects/bridge.mjs`) holds the person's last write, and a turn waits for it before the agent starts. Made red first: a unit (the write 60 ms late), the panel there 5 runs of 5 and the panel gone 5 of 5, each alone, and `k51-i`, 5 of 5: its wait for the disk is gone, and the write is held until 15 ms after the message has left. With the correction 5 units of 5 and 5 scenarios of 5 are green.
-- **The Film tab opened while *Go back* works (History) kept the list and the files of before.** By the code, a change made there by hand would then have written that list over the version gone back to (not run). *Go back* is a write by the person's hand like another: the panel that opens waits for it, and so does a turn. New scenario `k51-t`, on the real History, its first step 1.5 s late: 5 of 5 red (the style and the shot of after the version), then 5 of 5 green. While *Go back* works the Film tab shows its own screen, empty, not the start of a new film.
-- **What comes or goes at once in the middle of a shot, in *Matter and light*:** looked at, not corrected. In 79 films of the farm's model in that style (not the bench's last fifteen, which are posters), 72 things come and 21 go at once, and every one is a condition on the time in the shot's own program: the model's choice. The library adds none. [RESULTS.md](spike/RESULTS.md) ▸ *What comes or goes at once in the middle of a shot*.
-
-**Seen, not touched:** *Pull* (History) has by its code the same hole as *Go back*. It waits for the network: the Film tab and the agent would wait with it, for as long as the network takes. The Code tab's **Save** of `film.json` has it too, for the few milliseconds of its write. `melt([a, b], p)`, both things in one list, melts nothing and says nothing.
-
-**Checked:** lint; the scenarios of k51 (20), k58, k59 (2), k60 (2), k64 and the one of k24 that uses *Go back*, 27 of 27; the whole chat unit run (2,626 passed, 0 failed, 1 skipped). **Not checked:** the model of a farm (the harness has a stand-in), a Mac, Linux.
-
-## 2027-01-01 (06:03), by night: **LOL Vibe: a plan comes in the person's language; LOL Motion: a film's card opens its conversation** (branch `next-240`, for the version after v0.2.39)
-- **Plan first, in French.** The sentence that LlmOnLan puts before the person's words (`PLAN_PROMPT`, `studio.ts`) is ours and in English. Asked for a page in French with *Plan first*, the school's Qwen4 (spark-59f9) wrote the plan in English 4 times of 12. With one more sentence, *"Write the plan in the language of my request, which comes now."*, 0 of 12, the two asked in turn on the same six requests, twice each. One unit holds the sentence. The switch for goals has the same shape: six goals in French were answered in French without the clause (and six with it), so it stays as it is.
-- **A film's card opened an empty chat.** With a film's chat open in LOL Vibe, *New chat* makes an empty chat of the same project; the film's card in LOL Motion then opened that one, the newest, and the film's conversation was only to be found in LOL Vibe's list. Seen because a new step of `k51-a` asked its question in the wrong chat. The card now opens the newest chat **that holds a message**; the scenario says so (red before, green after).
-- **The step that had never run** (what was put back is told to the agent with the next message, once) runs in `k51-a`, in the film's own chat.
-- **The joined branch so far:** lint 0; 2,623 units passed in one process, one left out, and **nothing left in the temporary folder**; `k51`, `k58` and the planning scenarios: 22 of 23, the last one being that step. The film page that stayed silent once: looked for in 18 more runs of `k60`, not seen again. Its cause is not known.
-
-## 2027-01-01 (05:49), by night: **LOL Vibe: *Go ahead* and *Try to fix the errors*, pressed in the instant a reply ends, leave** (branch `next-240`, for the version after v0.2.39)
-
-- The same instant as *Redo this shot* (the entry of `film-filed`): the farm's place is given back a moment after a reply has said its end, and a press in that moment was refused with *another reply is being written*. The rule that says whether a message may leave (`free` in `project-panel.mjs`) asks the controller's `isEnding` too; the message waits for the place, as a typed one does.
-- **Checked:** the unit that holds that very instant with the real controller, red on the old rule, green now.
-
-## 2027-01-01 (05:40), by night: **in the classroom nobody wears the colour of its floor; the units leave nothing behind** (branch `next-240`, for the version after v0.2.39)
-
-- **Seen by the films' bench:** all three poems end on a class that sits on yellow stools, on a yellow floor, with yellow legs. A place now says which colours it is painted with (`behind` in `SETS`, only the classroom so far, its floor and its wall), and a person whose colour nobody chose takes another (`clear` in `lol-subjects.mjs`). A colour that was asked for stays. Of 200 seated people 200 had one of those two colours on them before, 0 now; who was seen already is drawn as before.
-- **An old film changes with it:** a class in a film made before is drawn with other clothes when v0.2.40 opens it. Nothing else of an old film moves.
-- **The other places are not done:** which thing has the colour of what is behind it, in any place and for any thing, is FILM_THINGS_SEEN_PLAN (on `main`), which waits for the owner.
-- **The unit runner** makes one temporary folder a run and removes it at the end, through `removeTree`. About 3,300 `lol-*` folders of our tests had gathered in the temporary folder of this computer over the weeks; they are left where they are.
-- **The harness says what the page said** when a scenario fails, the errors that the scenario allows too (`console` in its line). A film's page stayed silent for 40 s on 2027-01-01 and nothing was left to read.
-
-## 2027-01-01 (05:21), by night: **three filed faults of LOL Motion** (branch `film-filed`, for the version after v0.2.39)
-
-- **The agent is told what was put back.** A correction of one shot that changes `look.mjs` is undone, for the other shots use that file. The agent did not know: it went on with a change that was not there, and the same fault came again. Its next message now says which files were put back, once, and that what comes from there is corrected in the shot's own file (`backs` and `putBack` in `film-panel.mjs`, `aboutBack` in `film.mjs`). Nothing is added to any other request.
-- **Measured on the film where it was seen** (`cuisine-1`, a yellow egg on a yellow disc), by the real coding agent without a window; the bench puts the files back and adds the note's words itself, so these figures are about the words, and the panel's part is held by a unit. First a request that names `look.mjs`, on purpose, so that it is changed and put back; then the same fault, in the same chat. Three times each. Not told, the film is the same to the byte as at the start, so its picture too. Told, three of the six pictures were looked at; the three others are judged by their code only, which draws a white egg with a line over the hand (one of Qwen4's also draws the line of the crack across it, in a shot where the egg is whole):
-
-| second correction | the egg is drawn so that it can be seen | wrote | seconds |
-|---|---|---|---|
-| Muse Glimmer, not told | 0 of 3 | `look.mjs` again, 3 of 3 | 157, 70, 102 |
-| Muse Glimmer, told | 3 of 3 (2 pictures seen) | the shot's own file | 117, 155, 145 |
-| Qwen4, not told | 0 of 3 | `look.mjs` again, 3 of 3 | 307, 219, 171 |
-| Qwen4, told | 3 of 3 (1 picture seen) | the shot's own file | 330, 170, 256 |
-
-- **Tried and taken out: the same words in every request.** In a new chat, with the look's own sentence (*the egg does not appear*), the picture was right 1 time in 3 without them and 3 in 3 with them on Glimmer (211, 159, 383 s; 300, 516, 666 s), 0 in 3 both ways on Qwen4 (168, 109, 83 s; 239, 624, 162 s). It is longer each time, for something seen in one film of the twelve that the bench corrected.
-- **The price:** the corrected shot has an egg of its own, white with a line; the next shot keeps the yellow one. **Not solved:** the first of two corrections is still lost when it goes to `look.mjs`; and the look says that a thing is not there, not why, so the agent reads that it is drawn and changes nothing. Told *yellow on yellow*, both wrote a correction in the shot's own file with today's request: Glimmer 2 times in 2 (pictures right), Qwen4 3 in 3 (358, 283, 298 s; a line round the egg twice, the disc moved away once; pictures not looked at).
-- **Redo this shot, pressed in the instant a reply ends, leaves.** The farm's place is given back a moment after a reply has said its end; a message already waited for it, the press was refused with a sentence. The controller says that it is in that moment (`isEnding`), and the panel lets the press through; anything else that holds the place still refuses it (`k51-q`).
-- **No button under the name of the model.** In a column under about 550 px (LOL Motion's chat on most screens, a split in LOL Vibe) the name of the model goes to a line of its own, and can be read there. Measured every 10 px from 300 to 900, in LOL Motion, with *System prompt · on* too: nothing covered, nothing outside.
-- **Found beside:** `k51-i` was red 5 times in 11, with this branch and without it: a message sent before the film's list is written gives back what was just taken out. The scenario waits for the disk now (8 of 8 before it was committed); the race itself is filed (MOTION_IDEAS_PLAN ▸ *Seen on the way*).
-- **Not run:** this computer was kept for the checks of v0.2.39 from 04:48 on. All the units ran at 03:36 (2615 passed), before the narrow column's CSS and the note to the agent; after them, `tsc --noEmit`, the 27 unit files that read what changed (527 passed, 0 failed), lint, and four scenarios (`k51-b`, `k51-i`, `k51-j`, `k51-m`). To run on the joined code: the build, all the units, the whole `k51` group.
-
-## 2027-01-01 (03:30-05:18), by night: **Strata's pin moves from 0.2.46 to 0.2.48: no conversation on the disk, proved on the real engine** (for the farm after v0.0.74; branch `strata-0248`)
-
-From 0.2.47 on, Strata writes conversations on the disk, and a farm keeps nothing: that is why we had stayed.
-
-- **Without our switch the real 0.2.48 writes them:** ten conversations written, 1,790 MB, six files of 179 MB, left there by a killed engine until the next start. They are numbers: the search for the words of the chat finds nothing in them.
-- **With it, none:** the same load, 0.1 MB written by the engine in its whole life, no new file but two logs, after the load, after 35 quiet seconds, after a killed engine and after a stop. The switch is `session-min-free-mib` (a petabyte must stay free first): the engine's own `conversation-spill-mib`
-  is dropped by `strata launch --set` with a warning only.
-- **The farm reads it back:** `start` stops an engine whose log doesn't say `no SSD tier`. The real 0.2.48 without the switch was stopped.
-- **Also closed:** a stuck engine writes its memory beside the program (`strata-stall-<pid>.dmp`), in 0.2.46 too; the farm deletes it at each start and stop.
-- **One thing was slower, and is corrected:** eight people on a card of 12 GB waited 38 s for a first word instead of 13. 0.2.48 no longer lets the engine choose how much it reads at once when several chats are served. `--set prefill=auto` asks for it: 13 s again. One person and four: the same as before. For eight, 15.5 tokens a second each instead of 12.7.
-- **A false reading of ours, corrected:** `strata.mjs` gave the card's highest use for the long context with the run before it still counted (9.2 GB). It now starts counting again once the new settings serve.
-- **Checked:** the 28 questions, 28; farm tests 394 passed, 4 skipped (the one that was red looked for a constant where it no longer is). Figures: [RESULTS](spike/RESULTS.md) ▸ *Strata 0.2.48 beside 0.2.46*; how to move the pin again: [STRATA_ENGINE_PLAN](plans/STRATA_ENGINE_PLAN.md). **Not checked:** a real small card, 256K and 1M on this version, its French, a farm updated on a person's computer.
-
-## 2027-01-01 (04:35), by night: **LOL Vibe: a link to a file no longer makes a version at every reply** (branch `next-240`, for the version after v0.2.39)
-
-Filed by the commands' work: in a project with a link to a file (a Mac, or Windows in developer mode), every reply made a version of a project that
-had not changed, so History filled with the same thing. `commitAll` compared the content of the file the link leads to with what git keeps of a link,
-which is the address; they never match. It reads a link as git does now (`asKept`, projectGit.ts). The test makes a link, a reply that changes nothing,
-a change in the other place, then a link that leads elsewhere: red before (a version for nothing), green after; the 14 tests of the history pass.
-*Left as it is:* Go back still stops at a project that has such a link, and says which one.
-
-## 2027-01-01 (04:28), by night: **the look of a film puts a fault on the shot the person named** (branch `marks-drawn`, for the version after v0.2.39)
-
-- **Seen:** the look is shown only the shots just drawn, listed without their number. Shots 1, 3 and 5 of a film were looked at, the person had asked for an arrow « dans le plan 3 », and shot 5 was blamed and drawn again.
-- **Now** (`askLook` in `film.mjs`): each line begins with the shot's number in the whole film, *shot 3 of 5*. Measured on the real look, 12 each way ([RESULTS](spike/RESULTS.md)): the arrow asked on the wrong shot 12 times of 12, then **never**; the true faults are said as often or more; a look takes about a quarter longer.
-- **Checked:** the two units that hold the text, red without it; harness `k51-b`, `k51-i`; 2,614 units, 0 failed.
-
-## 2027-01-01 (04:05), by night: **in the seven drawn styles, an arrow on a thing and a title that shines** (branch `marks-drawn`, for the version after v0.2.39)
-
-Both words existed in matter and light only. In cut paper the model drew stars round the title, and worked out an arrow by hand whose shaft lay on a seated person's face (MOTION_IDEAS_PLAN ▸ *Seen on the way*).
-
-- **`k.mark(g, 'bike', { show })`**: an arrow, or `as: 'circle'`, on what the shot put. The kit notes where things, words and heads are as they are drawn; the library takes the side with room, once for the shot, never over a face it knows, and the mark follows. **`glow: true`** on `k.title` and `k.text`: each style's own light, seen in a still, with a dark line round letters that are light themselves. How: [client.md](context/client.md).
-- **Measured** ([RESULTS](spike/RESULTS.md)), the owner's two sentences on three films of three styles, three times each, Qwen4: 184 s to **78 s** a request, 12,443 to **4,632** tokens; a face covered 3 of 9 to **0 of 9**; the title itself shines 0 of 9 to **9 of 9**, readable in all. One arrow of the nine does not follow the camera: its place was given outside it. **Not better:** an arrow that ends exactly where one would want it, 6 of 9 before and 6 of 9 now; named *the school*, it points at its roof, where the model by hand went to the door.
-- **Found by drawing, and corrected:** light letters lost in their own light; an arrow that changed sides when `draw` makes its drawing anew for each picture; the first picture with a mark not quite the same as the next ones; an arrow on a school that crossed the legs of people walking by; a place read by its foot, when the model gives its middle (its arrows ended above the door and the hair tie).
-- **Checked:** two units of their own, red without the code; 2,614 units, 0 failed; lint 0; harness `k47`, `k47-b`, `k51-b` after the last change of the library, `k51-i`, `k51-c` and `k68` before it; three films without the two words, 25 pictures and check lines the same point for point as with the library of before; the fourteen looks of the seven styles looked at, on films written by hand.
-- **Not checked:** the whole harness, Safari, a film made from nothing with the skill (shorter by about thirty words, to make room).
-
-## 2027-01-01: **v0.2.39 is held back by its own rule: GitHub's Mac found one more small fault of LOL Motion; corrected, every check runs again**
-
-The owner's go of 17:16 was for v0.2.39 *"once every check passes, GitHub's Mac included"*, and if a check fails through a fault of ours, nothing is published and the session comes back to them. That is what happened.
-
-- **The red:** run 53169055597, harness 530 of 531: `k51-s`, *"not free before the agent has answered"*.
-- **The cause is ours.** At the end of the agent's reply, LOL Motion said *free* before it had read the agent's new list of shots. For that moment it held the old list: a shot saved then (a ComfyQ picture that lands) **could** write the old list over the agent's. Seen here 2 times of 2 by reading the film 400 ms slower; the writing over itself was not reproduced. It was older than this version's other changes: the build kept as a way back (`74e20322`) has the same line.
-- **Corrected** (`01cdab4a`, `bd6babae`, `3e4ce0bd`, read by the advisor, who found two weak points in my first correction): free only once the list is read; a reading that fails does not lock the panel; while it is read, the farm's tick loads no page; a request that leaves meanwhile keeps the panel at work. `k51-s` now reads the film slowly and plays the farm's tick in that gap.
-- **A second red, in the harness this time:** `k60-b` failed 3 times of 14 when it ran just after a scenario of a film. LOL Motion's first page opens narrow and takes its width about 50 ms later, so the test's press fell beside the button. The harness now waits until the panel stands still: 20 of 20. It does not explain `k60` ("the film never checked"), which stays open.
-- **On GitHub's three Macs, the corrected code (run 53175168553):** `k51-s` 48 of 48, the pair `k53` + `k60-b` 30 of 30 each, `k61-d` 30 of 30, `k61-a` 24 of 24.
-- **Here, on the corrected code:** 2,623 units, one left out, lint; the 37 film scenarios, 37 of 37, drawn by the processor; the package built.
-- **Left before a release:** the whole run on GitHub's Mac (53175119963), then the whole harness, the release check and the old data folder with the graphics card, once ComfyQ's work is off it, and the owner's go for the corrected build.
-
 ## 2027-01-01 (11:37), by day: **v0.2.39 with its last correction: every check of this computer passes; GitHub's Mac is left**
 - **On `pick-239` (`d84c338d`: `a3d31adc`, the old page that goes at the end of a reply, `k61-a` that waits for the panel at rest, and `k61-d`):** build and lint 0; 531 scenarios of 531, none asked twice, four clients at a time, 8 min 42; 2,623 units in one process, 0 failed, 1 skipped; no breakdown of the graphics program.
 - **Not run on it yet:** GitHub's Mac (only `main` may be pushed there, and `main` stays what was tested until the owner answers or the next session begins), `k61-a` and `k61-d` 20 times there, the packed client, a data folder of v0.2.38.
@@ -434,6 +453,37 @@ The owner's go of 17:16 was for v0.2.39 *"once every check passes, GitHub's Mac 
 - `k51-b` now writes which model each look was asked of. `mac-one` asks the pair again on this commit, and `p1-errors`, `k38` and `k47-b`, 24 times each.
 - **Seen on the way:** in cut paper's torn passage, the sheet that leaves uncovers a strip at the right edge before the new one is there: at most 8 points of 1,920, for about a tenth of a second (computed with the style's own functions). Corrected for v0.2.40. And `openFilm` puts a film's chat on a model that is good at edits without asking whether the person had picked one: nobody can have, LOL Motion's first page shows no model menu (`film.css`).
 
+## 2027-01-01 (09:52), by day: **a shot as long as its voice lasts 3 seconds on another computer: why, and what it needs** (branch `leftovers`; nothing changed)
+
+- **Made to happen** without a window: the real share and the real `load()` of `lol-film.mjs`, a film of one shot with `sound: 'refs/voix-1.wav'` (6.24 s) and no `seconds`. Here the voice is there and decides the length. From the share the voice answers 404, and the shot gets 3 s.
+- **Why:** the share never gives `refs/` (the owner's choice, review 2026-12-03 M2), so the page takes the voice out (`mute`), and a shot with no voice and no `seconds` lasts 3. [client.md](context/client.md) says so already.
+- **Not a line to write in the shared list:** there is no shared copy, `film.json` goes out as it is on the disk. The list does not name the voice either: the shot's own program does.
+- **What it needs:** for the share alone, `fileServer` (`studio.ts`) answers `film.json` with the length of each sound of `refs/` that the program of a shot names, read by Mediabunny, which we have and which reads a `.wav` in Node (tried: 6.24 s; not tried: `.mp3`, `.ogg`, the packed client). The length goes in a field of its own: written in `seconds`, it would win over the `seconds` of the shot's program. `lol-film.mjs` takes it where it now takes 3. Some fifteen lines, a unit on the share, a voice in `k67`.
+- **For the owner first:** the network would then get one thing read from a file of `refs/`, its length.
+- **Meanwhile:** a shot with its *Seconds* written in the list lasts the same everywhere.
+
+## 2027-01-01 (09:52), by day: **LOL Motion: a hand, in the film library: it holds, it opens, it points** (branch `a-hand`, for v0.2.40)
+- **Why:** "Une main casse un œuf au bord d'un bol" failed on the hand in the three films of today's bench: a black club with two dots, a red dome, a black blob cut by the picture, in the words of readers who knew nothing. The farm's model draws it from outlines. In last night's three it was a white fist, then twice a disc with three bars for fingers, its egg behind them or beside them: nearer, and never a thing held.
+- **What:** one more subject, `hand`: a palm, four fingers, a thumb apart, a sleeve. `hold: egg` takes what `k.put` takes, a name or a drawing. Palm and fingers are behind the thing, the thumb and the fingertips in front of it. `pose: 'open'` lets go, `'point'` touches `x`, `y`. `face: -1`: it comes from the right.
+- **The arm always goes past the edge**, whatever the size, the camera or the turn: its length is worked out from the picture. As a figure of *Matter and light* the arm is short, with a round end, for a figure is measured with its arm.
+- **What it holds is measured and made to fit.** The first version trusted the guide's rule (a drawing is 300 high). In the first film the model drew its egg 128 high: it lay under the thumb, too small to be held. Now the outlines are measured once, at a fixed moment, so that the hand does not tremble with the steam of a mug. An egg is then `size` high, its foot on `x`, `y`, as when it is put alone.
+- **That first film (main-1, the first version):** the hand is a hand in the two shots that have one, and the model wrote it by itself (`hold: oeuf`, then `hold: oeufFendu` with a `turn`, then `pose: 'open'`). The egg is small under the thumb. The check said "the title goes over the hand" where 100 points were empty above it: the box it is told was as high as a pencil. It is 180 high now. **Films with the corrected hand: not made yet.**
+- **The same film asked three times with the corrected hand (10:07; the model and the guide alone: no client, no check, nothing drawn):** once it wrote `hold: oeuf` in the first shot, then a hand that holds nothing beside an egg drawn apart at the shock; once it stopped after the list and `look.mjs`, without a shot; once it drew a hand of its own, `mainAEcru`, though the name is in the list. So the hand is not used each time.
+- **The guide** gains two lines and a name, and stays under 10,240 bytes. What went for it: words that said a thing twice (the list of what the kit has, a heading's call that nobody writes, numbers in the comments of the example, "explaining, a lesson"). "Grain" and "a message" went too at first and are back: they said something.
+- **Seen:** every pose, an egg, a pencil, a mug and a phone held, in the seven flat styles and on the blackboard; 90 and 540 high in a film's place; a small egg, a plate, a brush, a flower, a heart, a book; four figures in *Matter and light*.
+- **Tests:** one unit, red without each of its parts (no hand, no thumb or tips in front, a short arm, a long arm in a figure, a thing not measured, nothing held in a figure). `lol-motion`, `skills`, `lol-stage`, `lol-cells`: 78 green; the lint: 0.
+- **Not done:** `k47` (every subject in every style, in the client): no window was free. The guide of *Matter and light* does not name the hand, and that style's check still says "only a person has a pose" of a hand with a pose (`lol-stage.mjs`). An arrow put on a hand (`k.mark(g, 'hand')`) counts its arm.
+
+## 2027-01-01 (09:51), by day: **a 3D model of an old French program was refused as if it were broken** (branch `leftovers`, for v0.2.40)
+
+- **Made to happen in Blender 5.1:** an `.obj` whose `.mtl` names `matière.png` in Windows-1252. Blender keeps the bytes of the name and finds no file; Python cannot read them, and `bring.py` stopped there (`exit 3`). The person read Blender's last line, which says nothing of it.
+- **Corrected** (`old_names`, `bring.py`): the name is given as it was meant, and looked for where it says and beside the model. The picture comes. One that is not there is told by its right name, with its accents.
+- **The `.mtl`'s own name in Windows-1252 is still refused.** Blender opens neither the name nor a name near it, so the model would be pale without a word. What to do is said as before, without *it is broken, or not a model*.
+- **The guard against another computer only got stricter.** The look at the `.mtl` is the one of before. A second one reads it without its NULs and with the lines that go on put together: an address in UTF-16, or cut in two, was taken until now, and is refused. And the name given back to Blender is asked first whose computer it is on.
+- **Heard with the pipes of this computer,** 27 ways to write the address (Windows-1252, UTF-16 with and without its mark, a NUL, a line that goes on, slashes written too long in UTF-8). Blender alone, given 23 of them, asks in two: the plain one, and a NUL before it. Through `bring.py` nobody is asked; 21 are refused. The six others are no address (a wrong byte between the two slashes, a slash that is not one): the crash stopped them before, now the model is taken and the picture is said to be missing.
+- **Not touched:** a folder of one accented letter before two slashes (`Mes modèles à\\bois.png`) is refused as another computer, in UTF-8 as in Windows-1252: an accent there can be read as a space.
+- **Checked:** `own-blend` 14 of 14, red on the script of before and with the repair of the names taken out; the real Blender on 15 models (the picture is inside the copy, with its size and colour); the 11 model kinds of `docs/spike/runs/blend-addresses`, 0 wrong. **Not run:** a Mac, where a wrong name may open another way; a file of a real old program; the whole units.
+
 ## 2027-01-01 (09:46), by day: LOL Motion: a film in *Neon* took down the graphics program of GitHub's Mac, nearly each time; v0.2.39 gets the light drawing of neon
 
 - **On `fe4ee5d2`, the code that was to be offered:** GitHub's Macs ran the two corrected unit files 60 times of 60 and every unit 6 times of 6. The whole run there (53111052112): every unit green, **529 scenarios of 530**. Red: `k51-d`, a shot in 3D; the film said *The 3D of this computer has stopped for a few minutes*, and the scenario waits 25 seconds.
@@ -442,6 +492,13 @@ The owner's go of 17:16 was for v0.2.39 *"once every check passes, GitHub's Mac 
 - **On `main` for v0.2.39:** that correction alone, with its unit (red on the drawing of before: 74 glows, 74 whole pictures; green now). Fourteen pictures compared with the card: 0.043 % of the points differ at most. v0.2.38 draws neon the old way.
 - **Whether it is the cause was asked of three of GitHub's Macs** (the answer, yes, is in the entry above): `k51-b` then `k51-d` in one client, 30 times. What counts is the losses in `k51-b`, which must be none, not its passing. `mac-one` can now run several scenarios in one client (names with a comma between them).
 
+## 2027-01-01 (09:45), by day: **the line that says the agent's memory was shortened could be lost too** (branch `leftovers`, for v0.2.40)
+
+- **The same fault as `k65`** (07:13 today), in its other half: when dsh only shortens the long results it had read, the line under the reply was lost if the end of the reply was read first. A person should see it: the agent no longer has the whole of a file it read, and the line was written for that.
+- **Corrected a word of 07:13:** it said that nothing on stdout tells of a shortening. dsh's stdout carries every event of a session, `compaction/prune` too, one for each result. The plugin says one word for all of them, and for the summary when it follows at once.
+- **So that word now says for how many events it answers** (`of`, `agentMemory.ts`), and `studio.ts` takes as many from what is owed. The end of a reply waits two seconds at most, as for a summary.
+- **Checked:** `agent-memory` 14 of 14. Red on the code of before: the word 1.5 s late, and never told (the reply ended after 3 ms). The real dsh with a scripted model that reads three long files: 35,383 tokens to 15,565, one line, the end held 13 ms. With a word that answers for one event only, the reply waits 2 s and two units are red. **Not run:** the whole units, the harness.
+
 ## 2027-01-01 (09:27), by day: LOL Motion: the films' bench again, about twice as many shots that can be shown
 
 - The four requests of the night, three films each, with v0.2.40's code (`34ee7b33`), on the same Spark: 07:11 to 09:17.
@@ -449,6 +506,26 @@ The owner's go of 17:16 was for v0.2.39 *"once every check passes, GitHub's Mac 
 - October has its own figure in three films of three. Still wrong: the hand of the egg, the pencil that rolls on its tip. The solid bar of light was the guide's fault (it did not say how): corrected on `next-240`, and seen through in the two poems asked again since.
 - FILM_THINGS_SEEN_PLAN's second rule, read once on these films: 4 of 8, no good shot named. Not met; the plan stays stopped.
 - Evidence: `docs/spike/runs/motion/again/` (the key, the readers' words, `count.cjs`), [RESULTS](spike/RESULTS.md).
+
+## 2027-01-01 (09:21), by day: *Pull*, *Save* in the Code tab and a change by hand no longer write over each other's work (branch `pull-and-save`, for client v0.2.40)
+
+The two doors that `film-races` had seen and not corrected. Each loss was made to happen first.
+
+- **The Film tab opened while a *Pull* works: real, and a person can do it.** A Pull takes as long as the network. The film opened meanwhile read the list of before and never read it again; the next change by hand wrote that list over the one pulled, and the other person's shot was gone from the film (it stays in History). The agent, sent a message meanwhile, began on the files of before too. Now a Pull is a write by the person's hand, as *Go back* is (`writeByHand`): the film and a turn wait for it, and the film says *Working…*. New scenario `k51-u` (the Pull is a stand-in, 1.5 s: a real remote wants https): red on the old code, the film alone and the agent alone, then green.
+- **A change by hand that lands as the Pull's files come: real, found on the way, and worse.** `git.pull` moves the branch, then brings the files; a file changed meanwhile stops them there. The next version, on the branch moved, then put every old file back over all that had just come, and the next Push sent that to the server (tried: their shot was the old one there). Measured on the real code with a real git server, a change by hand each millisecond around the server's last answer, all of it undone: 12 of 85 on the old code (from 60 ms before to 24 after), 0 of 65 now (from 40 before to 24 after). A file saved in the person's own editor has the whole of the network's time to do it, for no version is made of it then (the same unit shows it). In `projectGit.ts` the files now come in the project's line of versions, and when they cannot, the branch goes back where it was: the Pull is refused, and the other person's work stays whole on the server. New unit, on the real git server, red then green.
+- **Save of `film.json` in the Code tab, then the Film tab or a message before it is written: real only on a slow disk.** The write takes 3 ms here (15 writes, 4 at most); a person is not that fast. With the write held 60 ms the film's next change wrote the old list over what had been saved, and a turn began on the old one. A Save now counts as a write by hand. New unit, red for the film alone and for the turn alone, then green. The unit's stand-in for the app kept the listeners of a panel that was closed; it no longer does.
+- **Save pressed while *Go back* works** had the same hole, for any file: the tab said *Saved.*, *Go back* wrote over it, and the text in the editor went too. Most often a version still had it; at one moment of eleven tried, in a small project and in one of 60 MB, none did. The Save now waits for *Go back*, also in a Project tab left and opened again meanwhile; it is refused with the reason, and what was typed stays in the editor. New scenario `k51-v`, each half red then green.
+
+**Chosen:** a Save does not wait for a Pull, which can be long: it is written at once, the Pull is refused, and the work is kept, as before. **What changes for a person:** a message sent during a Pull waits for its end, in LOL Vibe too, and so does a *Go back*. Stop, pressed in that wait, is heard at the end of the Pull (tried). It does end: on Electron's own Node a server that sends nothing was given up after 5.0 s (Node's own limit on silence); one that keeps sending is waited for, 7.5 s for 20 MB of pictures and 22 s for 60 MB from a git server on this computer. Two empty buttons under the list, there until the film is read, are hidden.
+
+**Seen, not touched:** a file written in the 2 or 3 ms when a Pull writes that same file is still written over (3 of 65 above; 2 of 24 on the old code; with files of a few words, not measured with larger ones). A Pull stopped halfway, by a file that another program holds, leaves the other files as the other person's, on the branch of before: the next version takes them as this person's own, and the next Pull and Push are refused, for both sides have changes (tried). The server loses nothing; before, that one file was undone there.
+
+**Checked:** lint; the whole chat unit run (2,633 passed, 0 failed, 1 skipped); the scenarios of k51 (22), three of k24, k58, k59 (2) and k64, 29 of 29 in one client; after the last changes, the unit run again (the same figures), twelve of those scenarios, 12 of 12, and the two new ones 5 times more, 10 of 10. **Not checked:** a real Pull from GitHub, a Mac, Linux, the packed client, a farm's model (the harness has a stand-in).
+
+## 2027-01-01 (09:20), by day: **LOL Motion: two words in the agent's guides, each for a fault counted in real films; and neon measured with a graphics card** (branch `next-240`, for v0.2.40)
+- **A ray of light is seen through.** "Le matin pose sa lumière sur la table" came out as a solid yellow bar over the board or the table in five poems of the farm's model out of the six of today's and last night's benches (the sixth drew no light). The kit could do it (`k.shape(…, { soft: 0.35 })`, as its own desk lamp does) and the guide did not say so. Seen in the seven styles and the blackboard: a ray in each. A unit holds both: seen through in every flat style, and written in the guide. Whether the model uses it: the same poem is being asked three times again.
+- **A movement that comes later:** the guide of *Matter and light* gave `spring(t - 0.12, …)`, without its numbers. In 14 films the model filled them as "seconds, bounce" and lost `from`: its own comments say so ("la première feuille", "puis la deuxième"). It now reads `spring(t - 0.12, 0, 0.6, 0.3)`. The library takes the numbers as before: with three of them, `spring(t, 0.3, 1)` is written and right too. Not measured on new films: one film in six had it, so three films would show nothing.
+- **Neon with the graphics card on** (this computer, 1920 × 1080, median): a town 1,363 to 74 ms a picture, words 1,176 to 28, a chart 522 to 23; drawn small, as the player does, 38 to 20, 18 to 4, 10 to 4. `papier` is the same before and after. 14 pictures compared: 0.04 % of the points differ at most. So the card did not help at this size: what was slow was the sheets, not the drawing.
 
 ## 2027-01-01 (09:18), by day: **does a window help LOL Vibe's agent? Measured on twenty pages: 8 left with a fault after reading, 5 after the window; the rule asked for four fewer, so it is not built** (nothing of the product changes)
 
@@ -475,6 +552,51 @@ The owner's go of 17:16 was for v0.2.39 *"once every check passes, GitHub's Mac 
 - **Corrected in the test only:** it waits for the thing itself (3 s at most), and a red test closes its panel too. Green with each dialog 190 ms later, where a third test, corrected the same way, was red. Nothing of the product changes.
 - **`mac-one` can ask units too** (`docs/spike/mac-one/units.txt`).
 
+## 2027-01-01 (08:54), by day: **LOL Motion: without a graphics card a picture in neon took 0.5 to 1.4 s, where the other styles take 1 to 51 ms; now 22 to 78 ms on the same three shots, with the same look** (branch `neon-weight`, for v0.2.40)
+| Milliseconds a picture, twice | A town, two people, a bike | Words | A chart | Glows or shadows in it |
+|---|---|---|---|---|
+| `affiche` | 12, 9.5 | 5.7, 6.4 | 6.5, 6.5 | 0, 0, 0 |
+| `papier` | 21, 25 | 16, 14 | 8.6, 7.1 | 147, 23, 25 |
+| `riso` | 22, 26 | 10, 11 | 11, 11 | 0, 0, 0 |
+| `carnet` | 27, 26 | 3.6, 3.7 | 5.1, 5.1 | 0, 0, 0 |
+| `argile` | 51, 48 | 12, 12 | 12, 12 | 401, 0, 19 |
+| `bd` | 11, 10 | 17, 15 | 3.6, 3.3 | 0, 0, 0 |
+| `matiere`, drawn flat | 4.6, 4.3 | 1.0, 1.0 | 1.0, 1.0 | 0, 0, 0 |
+| **`neon`, as it was** | **1,361, 1,381** | **1,206, 1,305** | **522, 520** | 272, 250, 110 |
+| **`neon`, now** | **78, 70** | **33, 28** | **23, 22** | the same |
+
+(1920 × 1080, by the processor. The whole measure: [RESULTS.md](spike/RESULTS.md) ▸ *What a picture of each style costs*.)
+
+- **Why:** neon is the only style that draws its glows in the mode `lighter`. Chromium then makes two sheets for each, as large as all that may be drawn on. Nothing said less than the whole picture, so the window of a house, about 50 points wide, took two sheets of 1920 × 1080 for each of its two glows; 544 sheets for a town with two people. Read in Chromium's code, then measured: 4.6 ms for one small circle, 0.13 ms inside a box of its own.
+- **Changed:** `round` in `lol-styles.mjs` keeps the drawing inside the box of the outline, of the letter, or of the line that shines (`glow: true`), and as far as its light goes. 17 to 46 times faster on these three shots; 3 times where the outlines are as large as the picture (a classroom seen from near, the sea), which still need whole sheets. A film of three shots is checked in 1.4 s in place of 33 s; the one of `k51-b`, in 0.45 s in place of 8.6 s.
+- **The same look:** 104 pictures of 112 are the same point for point (all the styles, seven shots, two moments), the words and the chart in neon among them. In the town 0.04 % of the points differ, by 3 of 255 at most at one moment and 13 at the other. The worst found is one row of points under a cloud, by 35: both pictures looked at whole, 1920 points wide, I see no difference.
+- **Also:** the page's check drew the bare ground of the style again at each look, to know whether the shot draws anything. It now asks until something is seen. 4 to 14 % of the check's time. No other picture was drawn for nothing in the films measured: the first look of each shot is drawn twice on purpose (*the same moment, the same picture*). Not measured: a shot with a text that is hard to read is looked at again from its start, with a ground behind the text.
+- **Held by a unit** (`lol-motion.test.mjs`): in neon, the sheets asked for a person, a line and two texts make less than a twentieth of a picture each, those of a word that shines less than a tenth, and none cuts its light. Red on the old code: 74 glows, 74 whole pictures. It counts, and times nothing.
+- **Runs:** build; all the units: 2,632 passed, 0 failed, 1 skipped; lint 0; `k51-b`, `k51-d`, `k51-e` and `k59-a-word-typed-over…`, by the processor: 4 of 4. The box of words that shine came after these: the units of the films and lint again, and `k51-b`, green.
+- **Not checked:** with a graphics card (speed, look), which is how most people will see it: one look at a film in neon on a card or on the M1 before v0.2.40, a Mac, a school laptop, the .mp4 (by the count, a second of film in neon is 120 pictures: two minutes and a half before, by the processor). Whether this is what ends the graphics process of GitHub's Mac during `k51-b`: likely enough to look at its next runs, not shown.
+
+## 2027-01-01 (08:52), by day: LOL Motion: the calls that did nothing and said nothing, counted in real films and corrected (branch `calls-that-do-nothing`, for v0.2.40)
+- **What was looked at:** 3,995 shot programs on this computer, 822 different ones. Without ours and without copies: 411 written by the farm's model in 81 films, and 75 films in one file (355 shots) that it wrote while Matter and light was being made. 156 films: 82 in Matter and light, 66 drawn flat, 9 with 3D (one film has two kinds).
+- **How:** each film ran alone in a Node process with no right to write, to start a program or to use the network (tried first: each was refused). Each call was compared with what the library reads, at 13 moments of each shot. A test film of ours with wrong calls of each kind proved that the checker sees them.
+- **What does nothing and said nothing.** "Written so" counts every shot with the call; "lost" the shots whose picture was wrong for it:
+
+| The call | Written so | Lost | What was lost | Now |
+|---|---|---|---|---|
+| `spring(t - 2, 0.4, 0.3)`, read as "0.4 s long, bounce 0.3" | 14 films, 56 calls | not known | it starts 0.4 s late and lasts 0.3 s | **not corrected, to decide:** from the numbers alone the library cannot know |
+| `lampColor` or `bloom` beside `more`, not in it | 13 films, 30 shots | 12 films, 28 shots | a blue lamp was the usual orange | read there too |
+| `mirror` inside `more`, not beside it | 9 films, 13 shots | 6 films, 8 shots | the floor did not reflect | read there too |
+| `melt([a, b], p)`, both things in one list | 3 films, 4 shots | the same | both drawn one in the other, nothing melted | taken as `melt(a, b, p)` |
+| a `pose` that does not exist, or given to a robot (Matter and light) | 2 films, 2 shots | the same | they stand still | said by the check |
+| `title.x`, when a title gave back `left` and no `x` | 1 film, 1 shot | the same | a whole line of text never drawn | `x` and `y` are given back |
+
+  Harmless: in one film `bloom` was in both places; in five shots a word lies on the floor, which never reflects then.
+- **Why taken, and not said:** in four of the five corrected the meaning is sure and the word is right, only its place is not; a sentence would cost the agent a turn. A pose has no such reading, so it is a sentence of the check, beside the one for a `kind` or a `matter` that does not exist. No option is new, and no skill changed.
+- **Films that were right are the same:** every film here, copies and our six ready ones too (250, 1,081 shots, six moments each), was drawn with the library before and after, each call to the canvas and to the graphics card compared; of a shot in 3D only what is drawn over it, its library did not change. Two films do not open (one list with no shots, one program cut short). 41 shots differ, all with one of these calls; none of them stops, before or after. One shot is told something new, and rightly (the robot that waves).
+- **Counted, not corrected:** a drop described as `{ size, color }` and put with no name is drawn as a tiny person (1 film, 5 shots): the flat kit can only stop the shot, which is worse for a film already made. A robot's `pose` in a flat film (1 film, 4 shots): the same. Lamps given names of their own inside `more` (1 film, 3 shots). Six links of a chain all in one place, because the part given to `around` stands on the axis (1 film). `low: true` on a shot (1 film). A named thing that is never in the picture, without a word of it (2 films: a drop, the head of a printer; why was not looked into).
+- **Already said:** a place or a size that is not a number (4 films), `matter: 'wood'`. **Not said:** one such picture at the very start of two shots, which the check does not look at, and a `fall` given no height (1 film). The check says a `matter` that does not exist alone: the pose `reach`, in that same shot, is said once the wood is corrected.
+- **3D and the rest of the flat kit:** no wrong call at all in the 50 shots in 3D; in the 326 flat ones, only what is above, and three numbers drawn above the picture (1 film).
+- **Checks:** units 2,635 passed, 0 failed, 1 skipped; the four new ones are red on the library before. Lint clean. Harness: `k51-j`, `k51-d`, `k51-e`, both `k47` (every subject in every style), `k63`, `k64` and `k68`, green in one client. Seen by eye, before and after, on three small shots of ours written with the wrong calls: the lamp is blue, the floor reflects, and the box has become the ball in place of holding it. The model's own films were not looked at again by eye, and no new film was asked of the model.
+
 ## 2027-01-01 (08:22), by day: **`k51-b` red on GitHub's Mac: the scenario took the page before for the new one; nothing of the product**
 - **The whole run there on `e06f970c`** (53100992592): 529 of 530, units 2,614 passed. The red is `k51-b`, 25 s without the line that says that the farm's model looks at the film; the same words were red there once on 31 December.
 - **Why:** the scenario changes the style to neon by hand, then waits for "checked". That was still true of the page before (the wait ended in 0.0 s), so it went on while the new page was drawing. Two pages of one film share a process: the next page answers only when that drawing ends. That is 0.2 s with a graphics card, 3.6 s here without one, and more than 25 s on that Mac.
@@ -489,6 +611,29 @@ The owner's go of 17:16 was for v0.2.39 *"once every check passes, GitHub's Mac 
 - **The one red,** `k61-b`: *3 requests, 3 pictures: the looks were sent*. Its last step waited for the film to be done, and a film reads as done for about 5 ms between a look and the correction it asks for (the states written down here at each step). Left in that instant for LOL Vibe, the film makes no second look: three looks in place of four.
 - **Shown to be the test:** made to catch that instant each time, it gives the same words; with a second of rest after it (`quiet`, as the other steps of the scenario have), it is green at the same forced instant.
 - **Looked for in the product:** a person who opens another film, or a new chat, in that very instant. The correction is dropped and nothing is sent to the other conversation (tried both here).
+
+## 2027-01-01 (07:57), by day: LOL Vibe: a page that asks with `prompt()` is no longer silently broken; *Go back* works in a project with a link; a killed command's folder is cleaned (branch `vibe-small`, for the version after v0.2.39)
+Three faults that were written down and not corrected. Each was made to happen first.
+
+- **`prompt()` in the Preview.** The month page of the browser measure asks for its notes with it. Tried in a frame made as the Preview is, Electron 45.7.0: `alert()` and `confirm()` reach Electron, which has a box for them (read in its code; the box itself was kept off the screen); `prompt()` throws *prompt() is not supported* ([Electron's code](https://github.com/electron/electron/blob/main/shell/renderer/window_setup.cc); the docs pages opened say nothing of it). So the button did nothing, and nothing said why: the page check runs a page, and presses nothing.
+  - *The agent* is told by the check that already follows each of its writes (`CHECK_JS`), when what it has just written calls `prompt()`. Not a clause in a skill: no skill of ours is about an ordinary page, so the clause would have had to go in every request, and this costs nothing until it happens. The word alone in a comment, a page's own `prompt`, and an edit beside a `prompt()` of somebody else's say nothing. Held on the real dsh too: the sentence is in the tool's answer that the model reads. With the farm's Qwen4: asked three times for that month page, it wrote a `<dialog>` by itself each time, so nothing was said; asked twice for the same page *with prompt()*, it was told once each time, put a `<dialog>` in its place and said so, in 35 and 36 s.
+  - *The person* reads one line above the Preview when the page calls it: it works in a browser, and the agent can put a field in the page. The preload hears the page's error and tells the app's page (`TELL_PROMPT`), which listens to the Preview's own frame only. *Tried first and thrown away:* a `prompt()` of ours in the frame. Electron puts its own there after the preload, so ours was never called; a probe of the real preload showed it, and the units did not.
+- **Go back** stopped in every project with a link to a file (a Mac, or Windows in developer mode), even one that no version had changed, and said *delete that link first*. Who did so had worse: the version wrote the link's address in a plain file of its name. Now a link, and what is behind one, is neither written, nor taken away, nor made again; the other files come back; a message names the links that are not as they were in that version. What it gives up: a link that is gone does not come back.
+- **The folder `lol-command-…`** of a LlmOnLan killed during a command goes at the next command, when it is over a day old (`sweep`). Safe, because a command has two minutes and ends with LlmOnLan; by its exact name, a folder and never a link, through `removeTree`. Commands are still not offered.
+- **Runs:** units `project-git` 17, `agent-command` 14, `studio` 88, `shell-main` 130, all passed (before: 2, 1 and 1 failed in the first three); lint 0. All the units in one run: 2,626 passed, 0 failed, 1 skipped. Two new scenarios in `k24`: the one of *Go back*, red with the old code; the one of the Preview, its page pressed by a real mouse click, red without the preload's line and green with it (its first red, on the old code, proved nothing: it failed in the same way after the first correction). The harness has a preload of its own, with the same lines; the real one was tried by a probe. With the rest of `k24`, `k32`, `k36`, `k58` and `c3-sandbox-webrtc`, 16 of 16.
+- **Not checked:** a Mac (its checks run on GitHub), the packed client, the other model (Muse Glimmer), and the Preview of a page in a plain chat answer.
+
+## 2027-01-01 (07:56), by day: LOL Motion: two small races corrected, and what comes at once in the films looked at (branch `film-races`, for the version after v0.2.39)
+
+Three faults that were written down and not corrected.
+
+- **A message sent before the film's list is written gave back what the person had just taken out.** A change made by hand is on screen at once and on the disk a moment later; a turn kept, as the list to give back at its end, the one on the disk. The panel knew its last write, the turn did not ask, and the panel is gone at each change of tab. Now one promise a project (`writeByHand`, `lastByHand` in `projects/bridge.mjs`) holds the person's last write, and a turn waits for it before the agent starts. Made red first: a unit (the write 60 ms late), the panel there 5 runs of 5 and the panel gone 5 of 5, each alone, and `k51-i`, 5 of 5: its wait for the disk is gone, and the write is held until 15 ms after the message has left. With the correction 5 units of 5 and 5 scenarios of 5 are green.
+- **The Film tab opened while *Go back* works (History) kept the list and the files of before.** By the code, a change made there by hand would then have written that list over the version gone back to (not run). *Go back* is a write by the person's hand like another: the panel that opens waits for it, and so does a turn. New scenario `k51-t`, on the real History, its first step 1.5 s late: 5 of 5 red (the style and the shot of after the version), then 5 of 5 green. While *Go back* works the Film tab shows its own screen, empty, not the start of a new film.
+- **What comes or goes at once in the middle of a shot, in *Matter and light*:** looked at, not corrected. In 79 films of the farm's model in that style (not the bench's last fifteen, which are posters), 72 things come and 21 go at once, and every one is a condition on the time in the shot's own program: the model's choice. The library adds none. [RESULTS.md](spike/RESULTS.md) ▸ *What comes or goes at once in the middle of a shot*.
+
+**Seen, not touched:** *Pull* (History) has by its code the same hole as *Go back*. It waits for the network: the Film tab and the agent would wait with it, for as long as the network takes. The Code tab's **Save** of `film.json` has it too, for the few milliseconds of its write. `melt([a, b], p)`, both things in one list, melts nothing and says nothing.
+
+**Checked:** lint; the scenarios of k51 (20), k58, k59 (2), k60 (2), k64 and the one of k24 that uses *Go back*, 27 of 27; the whole chat unit run (2,626 passed, 0 failed, 1 skipped). **Not checked:** the model of a farm (the harness has a stand-in), a Mac, Linux.
 
 ## 2027-01-01 (07:49), by day: **Things lost in the colour behind them: the pieces of one thing counted as one, and the pass mark is not met** (a measure; nothing of the product changes)
 
@@ -560,6 +705,25 @@ The owner's go of 17:16 was for v0.2.39 *"once every check passes, GitHub's Mac 
 - **The trial's window** (scripts only, `docs/spike/runs/vibe-browser/`) can now drag in a drawing and drag a card, answers a page's question and says so, says when a page saves or asks for a file, sets colours and sliders, and is a phone with a finger at 390 wide: 15 things of 15 on `window-test.cjs`. Its first try found that a finger landed beside its place on a page drawn small; corrected.
 - **To go on:** `measure/all.sh`, one command. Figures: [RESULTS](spike/RESULTS.md), the last section.
 
+## 2027-01-01 (06:03), by night: **LOL Vibe: a plan comes in the person's language; LOL Motion: a film's card opens its conversation** (branch `next-240`, for the version after v0.2.39)
+- **Plan first, in French.** The sentence that LlmOnLan puts before the person's words (`PLAN_PROMPT`, `studio.ts`) is ours and in English. Asked for a page in French with *Plan first*, the school's Qwen4 (spark-59f9) wrote the plan in English 4 times of 12. With one more sentence, *"Write the plan in the language of my request, which comes now."*, 0 of 12, the two asked in turn on the same six requests, twice each. One unit holds the sentence. The switch for goals has the same shape: six goals in French were answered in French without the clause (and six with it), so it stays as it is.
+- **A film's card opened an empty chat.** With a film's chat open in LOL Vibe, *New chat* makes an empty chat of the same project; the film's card in LOL Motion then opened that one, the newest, and the film's conversation was only to be found in LOL Vibe's list. Seen because a new step of `k51-a` asked its question in the wrong chat. The card now opens the newest chat **that holds a message**; the scenario says so (red before, green after).
+- **The step that had never run** (what was put back is told to the agent with the next message, once) runs in `k51-a`, in the film's own chat.
+- **The joined branch so far:** lint 0; 2,623 units passed in one process, one left out, and **nothing left in the temporary folder**; `k51`, `k58` and the planning scenarios: 22 of 23, the last one being that step. The film page that stayed silent once: looked for in 18 more runs of `k60`, not seen again. Its cause is not known.
+
+## 2027-01-01 (05:49), by night: **LOL Vibe: *Go ahead* and *Try to fix the errors*, pressed in the instant a reply ends, leave** (branch `next-240`, for the version after v0.2.39)
+
+- The same instant as *Redo this shot* (the entry of `film-filed`): the farm's place is given back a moment after a reply has said its end, and a press in that moment was refused with *another reply is being written*. The rule that says whether a message may leave (`free` in `project-panel.mjs`) asks the controller's `isEnding` too; the message waits for the place, as a typed one does.
+- **Checked:** the unit that holds that very instant with the real controller, red on the old rule, green now.
+
+## 2027-01-01 (05:40), by night: **in the classroom nobody wears the colour of its floor; the units leave nothing behind** (branch `next-240`, for the version after v0.2.39)
+
+- **Seen by the films' bench:** all three poems end on a class that sits on yellow stools, on a yellow floor, with yellow legs. A place now says which colours it is painted with (`behind` in `SETS`, only the classroom so far, its floor and its wall), and a person whose colour nobody chose takes another (`clear` in `lol-subjects.mjs`). A colour that was asked for stays. Of 200 seated people 200 had one of those two colours on them before, 0 now; who was seen already is drawn as before.
+- **An old film changes with it:** a class in a film made before is drawn with other clothes when v0.2.40 opens it. Nothing else of an old film moves.
+- **The other places are not done:** which thing has the colour of what is behind it, in any place and for any thing, is FILM_THINGS_SEEN_PLAN (on `main`), which waits for the owner.
+- **The unit runner** makes one temporary folder a run and removes it at the end, through `removeTree`. About 3,300 `lol-*` folders of our tests had gathered in the temporary folder of this computer over the weeks; they are left where they are.
+- **The harness says what the page said** when a scenario fails, the errors that the scenario allows too (`console` in its line). A film's page stayed silent for 40 s on 2027-01-01 and nothing was left to read.
+
 ## 2027-01-01 (03:39-05:40), by night: **Blender's window, the Unreal Editor and Twinmotion, asked the nine things that waited** (branch `mcp-windows`, for the version after v0.2.39)
 
 Three tries each, Qwen4 on spark-59f9, the real programs, each scene read again by the program's own tools: RESULTS ▸ *Blender's window, the Unreal Editor and Twinmotion, asked nine things*.
@@ -578,6 +742,38 @@ Three tries each, Qwen4 on spark-59f9, the real programs, each scene read again 
 - **Corrected in one rule:** the anchor is given back to the message being changed (`.chat-msg[data-editing]`). The box stays at 354 px and the scroll goes from 707 to 2,496. `k60` says it by itself now: red without the rule (2 of 2), green with it (8 of 9; the ninth stopped earlier, next line). The ten scenarios of the scroll and of changed messages: 20 of 20.
 - **How old it is:** the two rules that make it are of 2026-09-21; it was not looked for on v0.2.38. Why the scenario passed until tonight is likely a matter of milliseconds (the harness clicks once the box has not moved for 25 ms), not proven.
 - **Not explained:** in that ninth run, a film just made was never checked: its page said nothing for 40 s, no picture and no fault. Once in about 45 runs of `k60` tonight; no other scenario showed it. The harness kept no trace, for it hides the errors that a scenario allows; on `next-240` it prints them when the scenario fails.
+
+## 2027-01-01 (05:21), by night: **three filed faults of LOL Motion** (branch `film-filed`, for the version after v0.2.39)
+
+- **The agent is told what was put back.** A correction of one shot that changes `look.mjs` is undone, for the other shots use that file. The agent did not know: it went on with a change that was not there, and the same fault came again. Its next message now says which files were put back, once, and that what comes from there is corrected in the shot's own file (`backs` and `putBack` in `film-panel.mjs`, `aboutBack` in `film.mjs`). Nothing is added to any other request.
+- **Measured on the film where it was seen** (`cuisine-1`, a yellow egg on a yellow disc), by the real coding agent without a window; the bench puts the files back and adds the note's words itself, so these figures are about the words, and the panel's part is held by a unit. First a request that names `look.mjs`, on purpose, so that it is changed and put back; then the same fault, in the same chat. Three times each. Not told, the film is the same to the byte as at the start, so its picture too. Told, three of the six pictures were looked at; the three others are judged by their code only, which draws a white egg with a line over the hand (one of Qwen4's also draws the line of the crack across it, in a shot where the egg is whole):
+
+| second correction | the egg is drawn so that it can be seen | wrote | seconds |
+|---|---|---|---|
+| Muse Glimmer, not told | 0 of 3 | `look.mjs` again, 3 of 3 | 157, 70, 102 |
+| Muse Glimmer, told | 3 of 3 (2 pictures seen) | the shot's own file | 117, 155, 145 |
+| Qwen4, not told | 0 of 3 | `look.mjs` again, 3 of 3 | 307, 219, 171 |
+| Qwen4, told | 3 of 3 (1 picture seen) | the shot's own file | 330, 170, 256 |
+
+- **Tried and taken out: the same words in every request.** In a new chat, with the look's own sentence (*the egg does not appear*), the picture was right 1 time in 3 without them and 3 in 3 with them on Glimmer (211, 159, 383 s; 300, 516, 666 s), 0 in 3 both ways on Qwen4 (168, 109, 83 s; 239, 624, 162 s). It is longer each time, for something seen in one film of the twelve that the bench corrected.
+- **The price:** the corrected shot has an egg of its own, white with a line; the next shot keeps the yellow one. **Not solved:** the first of two corrections is still lost when it goes to `look.mjs`; and the look says that a thing is not there, not why, so the agent reads that it is drawn and changes nothing. Told *yellow on yellow*, both wrote a correction in the shot's own file with today's request: Glimmer 2 times in 2 (pictures right), Qwen4 3 in 3 (358, 283, 298 s; a line round the egg twice, the disc moved away once; pictures not looked at).
+- **Redo this shot, pressed in the instant a reply ends, leaves.** The farm's place is given back a moment after a reply has said its end; a message already waited for it, the press was refused with a sentence. The controller says that it is in that moment (`isEnding`), and the panel lets the press through; anything else that holds the place still refuses it (`k51-q`).
+- **No button under the name of the model.** In a column under about 550 px (LOL Motion's chat on most screens, a split in LOL Vibe) the name of the model goes to a line of its own, and can be read there. Measured every 10 px from 300 to 900, in LOL Motion, with *System prompt · on* too: nothing covered, nothing outside.
+- **Found beside:** `k51-i` was red 5 times in 11, with this branch and without it: a message sent before the film's list is written gives back what was just taken out. The scenario waits for the disk now (8 of 8 before it was committed); the race itself is filed (MOTION_IDEAS_PLAN ▸ *Seen on the way*).
+- **Not run:** this computer was kept for the checks of v0.2.39 from 04:48 on. All the units ran at 03:36 (2615 passed), before the narrow column's CSS and the note to the agent; after them, `tsc --noEmit`, the 27 unit files that read what changed (527 passed, 0 failed), lint, and four scenarios (`k51-b`, `k51-i`, `k51-j`, `k51-m`). To run on the joined code: the build, all the units, the whole `k51` group.
+
+## 2027-01-01 (03:30-05:18), by night: **Strata's pin moves from 0.2.46 to 0.2.48: no conversation on the disk, proved on the real engine** (for the farm after v0.0.74; branch `strata-0248`)
+
+From 0.2.47 on, Strata writes conversations on the disk, and a farm keeps nothing: that is why we had stayed.
+
+- **Without our switch the real 0.2.48 writes them:** ten conversations written, 1,790 MB, six files of 179 MB, left there by a killed engine until the next start. They are numbers: the search for the words of the chat finds nothing in them.
+- **With it, none:** the same load, 0.1 MB written by the engine in its whole life, no new file but two logs, after the load, after 35 quiet seconds, after a killed engine and after a stop. The switch is `session-min-free-mib` (a petabyte must stay free first): the engine's own `conversation-spill-mib`
+  is dropped by `strata launch --set` with a warning only.
+- **The farm reads it back:** `start` stops an engine whose log doesn't say `no SSD tier`. The real 0.2.48 without the switch was stopped.
+- **Also closed:** a stuck engine writes its memory beside the program (`strata-stall-<pid>.dmp`), in 0.2.46 too; the farm deletes it at each start and stop.
+- **One thing was slower, and is corrected:** eight people on a card of 12 GB waited 38 s for a first word instead of 13. 0.2.48 no longer lets the engine choose how much it reads at once when several chats are served. `--set prefill=auto` asks for it: 13 s again. One person and four: the same as before. For eight, 15.5 tokens a second each instead of 12.7.
+- **A false reading of ours, corrected:** `strata.mjs` gave the card's highest use for the long context with the run before it still counted (9.2 GB). It now starts counting again once the new settings serve.
+- **Checked:** the 28 questions, 28; farm tests 394 passed, 4 skipped (the one that was red looked for a constant where it no longer is). Figures: [RESULTS](spike/RESULTS.md) ▸ *Strata 0.2.48 beside 0.2.46*; how to move the pin again: [STRATA_ENGINE_PLAN](plans/STRATA_ENGINE_PLAN.md). **Not checked:** a real small card, 256K and 1M on this version, its French, a farm updated on a person's computer.
 
 ## 2027-01-01 (05:15), by night: **LOL Motion: the best month is no longer given the total; two tests of GitHub's Mac** (for v0.2.39)
 
@@ -605,6 +801,20 @@ Step 0 of [MOTION_IDEAS_PLAN](plans/MOTION_IDEAS_PLAN.md). The table, the faults
   a table is offered in 1,757 places and 1,662 before: an offer too many asks a question, one too few sends the rows.
 - **Left as it is:** a table whose cells are parted by spaces is not seen as one, and two lines alone neither.
 
+## 2027-01-01 (04:35), by night: **LOL Vibe: a link to a file no longer makes a version at every reply** (branch `next-240`, for the version after v0.2.39)
+
+Filed by the commands' work: in a project with a link to a file (a Mac, or Windows in developer mode), every reply made a version of a project that
+had not changed, so History filled with the same thing. `commitAll` compared the content of the file the link leads to with what git keeps of a link,
+which is the address; they never match. It reads a link as git does now (`asKept`, projectGit.ts). The test makes a link, a reply that changes nothing,
+a change in the other place, then a link that leads elsewhere: red before (a version for nothing), green after; the 14 tests of the history pass.
+*Left as it is:* Go back still stops at a project that has such a link, and says which one.
+
+## 2027-01-01 (04:28), by night: **v0.2.39 packed and checked; a data folder of v0.2.38 opened by it** (nothing to correct)
+
+- **The packed client,** made from `ab5ec183`: its release check passed, with the real Open WebUI, two scratch farms, 71 tutorials with their pictures, a ready-made film, the quit and the kill in the middle of a reply, and Open WebUI's database repaired. It ran beside one other client, the films' bench.
+- **The update itself:** the harness of v0.2.38, at its tag, made a film (one shot made, one to do) and a project of LOL Vibe with two messages, then closed. The one of v0.2.39 opened the same folder: the two conversations are the same, field for field; LOL Motion opens on the film; its list, its states and its shot's picture are the same; no file is touched by opening it. A shot made again, and a message more in the project, whose agent is given what was said before.
+- **Not tried:** the two *packed* programs one over the other, and Open WebUI's own data (its version is the same, 0.14.3).
+
 ## 2027-01-01 (04:28), by night: **LOL Vibe's agent answers in the person's language after our own messages; the switch for commands is out of sight from the first instant; old films look the same** (for v0.2.39)
 
 - **A person who writes in French could be answered in English** after *Try to fix the errors* (v0.2.38 too): this message is ours, and in English. Measured on the real coding agent, in one live conversation each time, a page asked in French and then our message: as it was, 2 of 4 in English with Muse Glimmer 1.5 and 0 of 4 with Qwen4; now, 0 of 4 and 0 of 4. After *Go ahead* under a plan: as it was, 0 of 4 in English with Muse Glimmer 1.5 and 0 of 4 with Qwen4; now, 0 of 4 and 0 of 4.
@@ -617,11 +827,21 @@ Step 0 of [MOTION_IDEAS_PLAN](plans/MOTION_IDEAS_PLAN.md). The table, the faults
 - **GitHub's Mac on `94dda6f1` (run 53077974975): 530 scenarios of 530, and one unit refused,** the chart without 3D. It runs every file of units in one process, where ours runs them in five: `lol-cells` left its stand-in of a graphics card in the library, and the next file had it for its own. The test gives it back now, by a case that had none: after a card was reset, the next picture takes its prints to the new one. Every file in one process here too: 2616 passed, 0 failed, 1 skipped. And the whole harness here, on `10e6fab9`: 530 of 530.
 - **Tests:** two units; `k24-plan-first`, `k32` (the message as sent) and `k59` in the real client. The stand-in agent no longer acts out the words we quote.
 
-## 2027-01-01 (04:28), by night: **v0.2.39 packed and checked; a data folder of v0.2.38 opened by it** (nothing to correct)
+## 2027-01-01 (04:28), by night: **the look of a film puts a fault on the shot the person named** (branch `marks-drawn`, for the version after v0.2.39)
 
-- **The packed client,** made from `ab5ec183`: its release check passed, with the real Open WebUI, two scratch farms, 71 tutorials with their pictures, a ready-made film, the quit and the kill in the middle of a reply, and Open WebUI's database repaired. It ran beside one other client, the films' bench.
-- **The update itself:** the harness of v0.2.38, at its tag, made a film (one shot made, one to do) and a project of LOL Vibe with two messages, then closed. The one of v0.2.39 opened the same folder: the two conversations are the same, field for field; LOL Motion opens on the film; its list, its states and its shot's picture are the same; no file is touched by opening it. A shot made again, and a message more in the project, whose agent is given what was said before.
-- **Not tried:** the two *packed* programs one over the other, and Open WebUI's own data (its version is the same, 0.14.3).
+- **Seen:** the look is shown only the shots just drawn, listed without their number. Shots 1, 3 and 5 of a film were looked at, the person had asked for an arrow « dans le plan 3 », and shot 5 was blamed and drawn again.
+- **Now** (`askLook` in `film.mjs`): each line begins with the shot's number in the whole film, *shot 3 of 5*. Measured on the real look, 12 each way ([RESULTS](spike/RESULTS.md)): the arrow asked on the wrong shot 12 times of 12, then **never**; the true faults are said as often or more; a look takes about a quarter longer.
+- **Checked:** the two units that hold the text, red without it; harness `k51-b`, `k51-i`; 2,614 units, 0 failed.
+
+## 2027-01-01 (04:05), by night: **in the seven drawn styles, an arrow on a thing and a title that shines** (branch `marks-drawn`, for the version after v0.2.39)
+
+Both words existed in matter and light only. In cut paper the model drew stars round the title, and worked out an arrow by hand whose shaft lay on a seated person's face (MOTION_IDEAS_PLAN ▸ *Seen on the way*).
+
+- **`k.mark(g, 'bike', { show })`**: an arrow, or `as: 'circle'`, on what the shot put. The kit notes where things, words and heads are as they are drawn; the library takes the side with room, once for the shot, never over a face it knows, and the mark follows. **`glow: true`** on `k.title` and `k.text`: each style's own light, seen in a still, with a dark line round letters that are light themselves. How: [client.md](context/client.md).
+- **Measured** ([RESULTS](spike/RESULTS.md)), the owner's two sentences on three films of three styles, three times each, Qwen4: 184 s to **78 s** a request, 12,443 to **4,632** tokens; a face covered 3 of 9 to **0 of 9**; the title itself shines 0 of 9 to **9 of 9**, readable in all. One arrow of the nine does not follow the camera: its place was given outside it. **Not better:** an arrow that ends exactly where one would want it, 6 of 9 before and 6 of 9 now; named *the school*, it points at its roof, where the model by hand went to the door.
+- **Found by drawing, and corrected:** light letters lost in their own light; an arrow that changed sides when `draw` makes its drawing anew for each picture; the first picture with a mark not quite the same as the next ones; an arrow on a school that crossed the legs of people walking by; a place read by its foot, when the model gives its middle (its arrows ended above the door and the hair tie).
+- **Checked:** two units of their own, red without the code; 2,614 units, 0 failed; lint 0; harness `k47`, `k47-b`, `k51-b` after the last change of the library, `k51-i`, `k51-c` and `k68` before it; three films without the two words, 25 pictures and check lines the same point for point as with the library of before; the fourteen looks of the seven styles looked at, on films written by hand.
+- **Not checked:** the whole harness, Safari, a film made from nothing with the skill (shorter by about thirty words, to make room).
 
 ## 2027-01-01 (03:51), by night: **a film of LOL Motion seen in a real Safari for the first time: ten shots of ten** (nothing to correct)
 
@@ -719,6 +939,13 @@ GitHub's Mac, slower than ours that night, failed six scenarios of 527 (run 5306
 - **Three tests corrected:** `h0-no-real-lol` lacked `tables.seen`; `k5-seams` read the welcome before it was drawn; `k55` waited a fixed 1.5 s for thirty pictures.
 - **Checked:** `k51-s` is new, red on the old code; the unit *one message at a time from the press*; the unit *a message sent as the last reply is being put away*; the controller's and the film panel's units, 64 passed; lint 0.
 
+## 2027-01-01 (02:05), by night: **the commands of LOL Vibe's agent wait for a yes, out of sight** (branch `commands-wait`, for v0.2.39)
+
+The owner approved the commands and their sentence on 31 December. Trying the wall showed two things the sentence does not say (a program that is already open, a USB stick), so a longer one was asked, with the words of the *Run it* card. Without an answer the switch was to stay out of v0.2.39: nothing in the code held it back.
+
+- `renderer/chat/projects/offered.mjs` holds what is built and not offered. While its line says false: no switch, no list of commands, no tutorial 63 in the Docs, and the agent is never given the tool. The yes is one word there.
+- **Checked:** the two unit files it touches (27 passed; the one red is the tutorials' missing pictures); `k59` now begins by looking for the switch and not finding it, then gives the word itself.
+
 ## 2027-01-01 (02:05): **v0.2.39, what a reader found in LOL Motion: another computer hidden in a file's address, a film on the share, a dark logo, a picture's name** (branch `rev-share`)
 
 - **An address could still hide another computer.** The check knew two slashes; Blender takes off any number, takes `\??\` as Windows does, joins an address of two halves, plays a film or a row of pictures from its path even when it is packed, and follows a film that is a list of others (`.m3u8`, `.m3u`: those names only, heard with seven others). Its `.obj` reader takes any letter over 127, a `+` or a number too large in an `.mtl` for a blank. One rule now for `.blend`, `.obj` and `.gltf` (`_host`, [client.md](context/client.md)); in doubt, refused.
@@ -731,13 +958,6 @@ GitHub's Mac, slower than ours that night, failed six scenarios of 527 (run 5306
 - **A card's form offered pictures that its booking refused** (`photo d'été (1).png`): one pattern in both places.
 - **Not a fault:** three.js missing in a film shared before its Preview was opened. Share is in the panel, whose opening shows the Preview, which copies it (`k67`, the copy taken away first).
 - **Checked:** each of these red on the code of before, then green (the sentence by Share and the forms' pattern are new names, red for want of them); 251 units of the ten files concerned, 1 failed (the picture of tutorial 70, still to be taken); harness `k24` (the share), `k51-c`, `k51-d`, `k51-o`, `k61`, `k62`, `k67`; lint 0. The turntable and the logo have no scenario in the harness: drawings and a unit. **Not looked at:** Safari, Firefox and a phone on the share; a second computer for real (the browser leads the address to this one); a Mac.
-
-## 2027-01-01 (02:05), by night: **the commands of LOL Vibe's agent wait for a yes, out of sight** (branch `commands-wait`, for v0.2.39)
-
-The owner approved the commands and their sentence on 31 December. Trying the wall showed two things the sentence does not say (a program that is already open, a USB stick), so a longer one was asked, with the words of the *Run it* card. Without an answer the switch was to stay out of v0.2.39: nothing in the code held it back.
-
-- `renderer/chat/projects/offered.mjs` holds what is built and not offered. While its line says false: no switch, no list of commands, no tutorial 63 in the Docs, and the agent is never given the tool. The yes is one word there.
-- **Checked:** the two unit files it touches (27 passed; the one red is the tutorials' missing pictures); `k59` now begins by looking for the switch and not finding it, then gives the word itself.
 
 ## 2027-01-01 (01:54), by night: **on a French computer, a film begins in French** (branch `film-language`, for v0.2.39)
 
@@ -762,6 +982,18 @@ The code of each step is at the top of its box, in plain words; what every box s
 **My first check was too easy:** it asked that each change be inside a box, and one large box round three of them passed. It asks for one box a change now; the objects were too close in the first picture, which was rendered again.
 
 Harness `k71` (three scenarios; the two about the Preview seen red without their correction), 676 units of the Computer and the Docs, lint, tutorial 72 with its real picture. Not checked: a person's own photo (a photo made of grain only, the worst case, goes through); on a Mac.
+
+## 2027-01-01: **v0.2.39 is held back by its own rule: GitHub's Mac found one more small fault of LOL Motion; corrected, every check runs again**
+
+The owner's go of 17:16 was for v0.2.39 *"once every check passes, GitHub's Mac included"*, and if a check fails through a fault of ours, nothing is published and the session comes back to them. That is what happened.
+
+- **The red:** run 53169055597, harness 530 of 531: `k51-s`, *"not free before the agent has answered"*.
+- **The cause is ours.** At the end of the agent's reply, LOL Motion said *free* before it had read the agent's new list of shots. For that moment it held the old list: a shot saved then (a ComfyQ picture that lands) **could** write the old list over the agent's. Seen here 2 times of 2 by reading the film 400 ms slower; the writing over itself was not reproduced. It was older than this version's other changes: the build kept as a way back (`74e20322`) has the same line.
+- **Corrected** (`01cdab4a`, `bd6babae`, `3e4ce0bd`, read by the advisor, who found two weak points in my first correction): free only once the list is read; a reading that fails does not lock the panel; while it is read, the farm's tick loads no page; a request that leaves meanwhile keeps the panel at work. `k51-s` now reads the film slowly and plays the farm's tick in that gap.
+- **A second red, in the harness this time:** `k60-b` failed 3 times of 14 when it ran just after a scenario of a film. LOL Motion's first page opens narrow and takes its width about 50 ms later, so the test's press fell beside the button. The harness now waits until the panel stands still: 20 of 20. It does not explain `k60` ("the film never checked"), which stays open.
+- **On GitHub's three Macs, the corrected code (run 53175168553):** `k51-s` 48 of 48, the pair `k53` + `k60-b` 30 of 30 each, `k61-d` 30 of 30, `k61-a` 24 of 24.
+- **Here, on the corrected code:** 2,623 units, one left out, lint; the 37 film scenarios, 37 of 37, drawn by the processor; the package built.
+- **Left before a release:** the whole run on GitHub's Mac (53175119963), then the whole harness, the release check and the old data folder with the graphics card, once ComfyQ's work is off it, and the owner's go for the corrected build.
 
 ## 2026-12-31 (22:32-23:35) and 2027-01-01 (01:36-02:31), by night: **a scene for a Quest headset: the skill `webxr-quest`** (branch `skill-webxr`, for v0.2.39)
 
@@ -915,7 +1147,7 @@ MOTION_IDEAS_PLAN step 6, approved by the owner at 17:48. How it works, and what
 
 - **The fault:** the farm's reader (`farm/src/pysvc/server.py`) took all the paragraphs, then all the tables. A table of opening hours came out under the last heading of the document, far from the sentence that introduces it.
 - **Corrected:** read in the order of the page (`iter_inner_content` of python-docx 1.2.0, the version the farm installs).
-- **The check:** `docs/spike/runs/extract_check.py`, red on the reader of before, green on this one. A document already added keeps its old text until Open WebUI reads it again (*Reindex*; by its code, not run).
+- **The check:** `docs/spike/runs/extract_check.py` (since 2027-01-01 `farm/src/pysvc/check_extract.py`, run by the farm's tests), red on the reader of before, green on this one. A document already added keeps its old text until Open WebUI reads it again (*Reindex*; by its code, not run).
 - **Not changed:** Word's headings are not marked, and an Excel sheet's column names are only in the first passage. Both are in [DOCUMENT_SEARCH_PLAN](plans/DOCUMENT_SEARCH_PLAN.md), which waits for the owner.
 
 ## 2026-12-31 (22:48), by day: **on a small farm, a long document was sent whole** (branch `next-239`, for v0.2.39)
@@ -1084,7 +1316,7 @@ MOTION_IDEAS_PLAN step 1, approved by the owner at 17:48. What it does: [client.
 - **Tests:** units `film-words` (9), `film-panel` (4 more), `film`; harness `k59` and `k59-b` with real keys, the real page and the real History, the agent and the farm's model being stand-ins. Each wall was taken out in turn: 50 in the units, 3 in the harness; each turns a test red. LOL Motion's own scenarios after it (`k51`, 18 of them): 17 green; `k51-j` is red by a fault of the test (its wait reads a variable, `face`, that the page does not have), which this branch does not touch; `next` has its repair.
 - **Found by the harness:** a word cut by the edge was the person's business only until the agent's next turn, whichever it was. When the film sent another shot to be corrected by itself, the turn after it sent the changed shot too. It stays out until the person asks the agent for something.
 - **Found when it was read again:** a word of which only the capitals or the line breaks had been corrected (*lina* to *Lina*) was lost at the agent's next drawing, and nothing was said: the first word passed for theirs. And a shot that plays as EffectCraft made it shows the new word only once EffectCraft has drawn it again: its fields say so.
-- **Seen, not touched:** *Go back* in History, then the **Film** tab opened before it has finished: the panel keeps the list it read, until the film is opened again. By its code, it was so before this work.
+- **Seen, not touched:** *Go back* in History, then the **Film** tab opened before it has finished: the panel keeps the list it read, until the film is opened again. By its code, it was so before this work. (Corrected 2027-01-01, branch `film-races`.)
 - **Red, as it should be:** `docs.test.mjs`, for the picture of tutorial 64, and for tutorial 63, which is on another branch.
 - **Not run:** a turn of the farm's real model with typed words, a Mac, the whole harness, a shot changed in EffectCraft itself.
 

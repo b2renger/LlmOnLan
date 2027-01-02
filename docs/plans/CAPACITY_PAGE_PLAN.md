@@ -91,7 +91,7 @@ until they no longer need it.
 
 ## 5. Steps
 
-1. **Correct what is already measured** (**S**; facts only, no new page). **Done on `main`, the same night, not released:** the
+1. **Correct what is already measured** (**S**; facts only, no new page). **Done the same night, released in farm-v0.0.72:** the
    row of the PRO 6000 (32 together, the speeds), the memory said to be shared, what the class test was made of, Gemma 4 12B's
    label; the presets quote the same row. The farm's test counts the 20 runs in the result files. The other rows are still typed by hand.
 2. **Rows made from the files** (**S**): a script builds the measured rows from `docs/spike/results/`, as

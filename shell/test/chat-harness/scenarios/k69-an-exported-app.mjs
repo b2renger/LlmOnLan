@@ -59,7 +59,8 @@ export default [
             await graph([['note', { text: 'PRIVATE: what I tried it with' }], ['ask', { instruction: 'Say it again.', model: MODEL }], ['code', { code: 'return `<h1>${String(inputs.in[0]).length}</h1><div style="width:60%;height:60px;background:#2255cc"></div>`;' }], ['preview', { mode: 'html' }]],
                 [[0, 1, 'in'], [1, 2, 'in'], [2, 3, 'content']]);
             await publish(h, 'Words'); await another('Look at it');
-            await graph([['image', {}], ['ask', { instruction: 'What is it?', model: MODEL }], ['image', {}], ['speak', {}]], [[0, 1, 'in'], [0, 2, 'file'], [1, 3, 'in']]);
+            // A picture of their own in the second Image box, which the page does not fill: it goes with the graph, and the export says so.
+            await graph([['image', {}], ['ask', { instruction: 'What is it?', model: MODEL }], ['image', { dataUrl: 'data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mNk+M9QDwADhgGAWjR9awAAAABJRU5ErkJggg==', name: 'my class.png', w: 1, h: 1 }], ['speak', {}]], [[0, 1, 'in'], [0, 2, 'file'], [1, 3, 'in']]);
             await publish(h, 'Look at it');
             // The answer is the Instruction's, and the voice, its end, is not ticked; "photo" is the name the page gives.
             await h.eval(() => {
@@ -95,9 +96,10 @@ export default [
             // The button, and what it says before anything is written.
             await h.input.click('#lolchat .chat-proj-more'); await h.input.click('#lolchat .chat-proj-export-btn');
             await h.waitFor((/** @type {string} */ b) => (document.querySelector(`${b} .chat-proj-export-write`) ? true : null), { args: [box] });
-            const told = await h.eval((/** @type {string} */ b) => ({ not: [...document.querySelectorAll(`${b} .chat-proj-export-not li`)].map((x) => x.textContent), go: [...document.querySelectorAll(`${b} .chat-proj-export-files`)].map((d) => [...d.querySelectorAll('.chat-proj-skill-name')].map((x) => x.textContent)), graphs: document.querySelector(`${b} .chat-proj-export-graphs`).textContent }), box);
+            const told = await h.eval((/** @type {string} */ b) => ({ not: [...document.querySelectorAll(`${b} .chat-proj-export-not li`)].map((x) => x.textContent), go: [...document.querySelectorAll(`${b} .chat-proj-export-files`)].map((d) => [...d.querySelectorAll('.chat-proj-skill-name')].map((x) => x.textContent)), graphs: document.querySelector(`${b} .chat-proj-export-graphs`).textContent, own: [...document.querySelectorAll(`${b} .chat-proj-export-own li`)].map((x) => x.textContent) }), box);
             h.eq(told.go, [['index.html', 'style.css'], ['passwords.txt', 'speech.txt']], 'the files that go, and those that stay');
             h.assert(told.not.length === 1 && /Look at it/.test(told.not[0]) && /stays here/.test(told.not[0]), JSON.stringify(told.not)); h.assert(/“Words”/.test(told.graphs) && /“Look at it”/.test(told.graphs), told.graphs);
+            h.eq(told.own, ['“Image: my class.png”, in the graph “Look at it”'], 'what of theirs goes is named; the texts that the page gives are not');
             h.assert(!fs.existsSync(path.join(h.tmpDir, 'exported')), 'nothing is written yet');
             await h.eval((/** @type {string} */ b) => { /** @type {any} */ (document.querySelectorAll(`${b} .chat-proj-export-files`)[1]).open = true; return true; }, box);
             for (const theme of ['dark', 'light']) { await h.eval((/** @type {string} */ name) => { document.documentElement.className = name; return true; }, theme); await h.screenshot(`k69-export-${theme}`); }

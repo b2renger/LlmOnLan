@@ -96,7 +96,8 @@ const DESCRIPTORS = [
             // Prefer a normalized + confirmed-reachable host (rt.reachable); fall back to config.
             const hosts = (rt.reachable && rt.reachable.length) ? rt.reachable : c.ollama.hosts;
             const localOllama = hosts.find(rt.isLocalHost) || hosts[0];
-            return { key: rt.pluginKey('ocr', farmPassword(c)), model: rt.resolveOcrModel(c), ollamaUrl: localOllama.replace(/\/+$/, '') + '/api/generate' };
+            return { key: rt.pluginKey('ocr', farmPassword(c)), model: rt.resolveOcrModel(c), ollamaUrl: localOllama.replace(/\/+$/, '') + '/api/generate',
+                offCard: !!(rt.readsOffCard && rt.isLocalHost(localOllama) && rt.readsOffCard(c)) };
         },
         installed: (c) => extract.installed(c),
         ensure: (c, ctx, progress) => extract.ensureExtract(c, progress),

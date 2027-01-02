@@ -94,6 +94,12 @@
   2026-12-31 14:40 (MOTION_APPS_PLAN step 3, way A) and 17:48 (MOTION_IDEAS_PLAN step 2), its first three sentences 2027-01-01 17:16, in place of two lines, the others 2026-12-31 17:48 (a Blender file since v0.2.38, a 3D model since v0.2.39; **not released yet**).
 - When you give a film a table, LlmOnLan keeps it in its data folder on this computer and draws the charts here. The names of its columns, the kind of each and the number of rows go to the farm's model, which chooses the chart. The rows do not. If you share the film on the network, whoever opens it receives the figures its charts show. — the owner's yes
   2026-12-31 17:48 (MOTION_IDEAS_PLAN steps 3 and 4; since v0.2.39; **not released yet**).
+- When you give LOL Vibe or LOL Computer a folder of documents, its Word, PowerPoint, Excel and PDF files go to the farm, which turns them into text and keeps nothing. The text stays in LlmOnLan's data folder on this computer until you forget the folder. The names of the files and of the folders inside yours, and the passages the model reads, go to the farm's model. — the owner's yes
+  2027-01-01 (21:41) (EXPLORE_DOCUMENTS_PLAN steps 1 and 2; **not released yet**).
+- When a box of LOL Computer looks in your folder, its answer can say what your documents say. Whoever can run that graph can get that answer: a person who opens its page on your network, a chat, or a program you connected. A web host you listed on the box can get it too. — the owner's yes
+  2027-01-01 (21:59) (EXPLORE_DOCUMENTS_PLAN step 2; **not released yet**).
+- When you switch on LOL Chat's notes and workspace in Documents, the agent of LOL Vibe or LOL Computer can read them. What it reads goes to the farm's model. It changes nothing in them. — the owner's yes
+  2027-01-01 (21:59) (EXPLORE_DOCUMENTS_PLAN step 4; **not released yet**).
 - With "Let the agent run its code" on (LOL Vibe, off by default, per project), a program the agent writes runs on the person's computer, in a closed window: it gets a copy of the project's text files, no network and nothing else of the disk; what it prints goes to the farm's model with the conversation. — the owner's yes
   2026-12-31 12:23 (VIBE_RUN_PLAN; since v0.2.37).
 - The names, folders, sizes and dates of the files of a project go to the farm's model when LOL Vibe's or LOL Motion's agent lists them. The farm keeps nothing. — the owner's yes
@@ -102,6 +108,8 @@
   2027-01-01 (21:41). It has always been so; this page did not say it until then.
 - With "Let the agent run commands" on (LOL Vibe, off by default, per project), the agent can ask to run a command on the person's computer. Nothing runs before the person says yes to that command. LlmOnLan keeps a command from changing files outside the project's folder and the temporary folders (on Windows, a file outside that also has a name in the project can still be changed), but it can read any file the person's account can read, and it can use the internet: a command that is allowed can send files anywhere. What it prints goes to the farm's model with the conversation; the farm keeps nothing, and the agent's copy stays in LlmOnLan's data folder on this computer for 30 days. The list of the commands stays on this computer. A command can also ask a program that is already open (Blender with its add-on, Docker, Open WebUI, LlmOnLan's own Computer), and what that program does is not kept inside the project. The files of a USB stick may not be protected either. — the owner's yes
   2026-12-31 15:53, its last two sentences 2027-01-01 17:16 (AGENT_COMMANDS_PLAN step 2; since v0.2.39, on Windows; **not released yet**).
+- When you press **Ask** in the Docs, your question and the text of LlmOnLan's tutorials go to the farm's model, which finds the right one. The farm keeps nothing, and LlmOnLan does not keep the question. The search box of the Docs stays on this computer. — the owner's yes
+  2027-01-01 17:16 (COMPUTER_USE_PLAN §1, step 3; since v0.2.39; **not released yet**).
 - What you changed by hand in a project of LOL Vibe or LOL Motion is recorded in its history when you send the next message, so it goes with a Push. The long answers that the agent gets from its tools are kept whole on this computer until LlmOnLan closes. — the owner's yes
   2026-12-31 17:48 (since v0.2.38).
 - A Watch box opens the camera only after a person presses Start on it. The pictures are analysed on this computer and are neither sent nor kept; only what is found (points, boxes, numbers) goes into the graph. What is found, never a picture, goes to the farm's model only if you wire the box into one that asks it, such as an Instruction: every ten seconds at most. — the owner's yes 2026-12-31 12:23 (COMPUTER_SENSES_PLAN), the last sentence 2026-12-31 17:48 (since v0.2.38).
@@ -175,12 +183,12 @@
   - Not checked yet: whether Basalt itself opens any connection outward while it serves.
   - **Upstream:** Basalt's PR #1622 (`--private`, *"the request monitor records nothing"*) would remove the store; the
     farm passes it once a release has it.
-- **The farm's Strata engine, and the Farm app's first screen** (since farm-v0.0.73; the first sentence, the owner's yes 2026-12-31 14:40; the second, the owner's yes 2026-12-31 12:23):
+- **The farm's Strata engine, and the Farm app's first screen** (since farm-v0.0.73; the first sentence, the owner's yes 2026-12-31 14:40; the second, the owner's yes 2026-12-31 12:23, its programs and models 2027-01-01 21:59, since farm-v0.0.75):
   - "**The farm's Strata engine** (a few people, who share its speed): it listens on this computer only, keeps no conversation on the disk and sends nothing out
     (its updater is off, and its way out leads nowhere). A picture is written on the farm computer's disk while it is read, then deleted;
     what the model made of it (numbers, not the picture) stays there for the last 64 pictures, until Strata stops or starts again."
-  - "The panel's **Set up Strata** (the operator's click): Strata's two programs from GitHub, its model from Hugging Face, each at a fixed
-    version and checked. **Get started**'s *Apply* (the operator's click) makes the same downloads: Basalt or Strata from GitHub, the model from
+  - "The panel's **Set up Strata** (the operator's click): Strata's programs from GitHub (its own, and one engine for each model) and the models the operator picks from
+    Hugging Face, each at a fixed version and checked. **Get started**'s *Apply* (the operator's click) makes the same downloads: Basalt or Strata from GitHub, the model from
     Hugging Face or from Ollama's registry. The Farm app's first screen reads at most 64 MB of the model's file from Ollama's registry when it opens, to say
     how long the download takes."
 - **Beyond the farm (no user content):** GitHub, for the app update check and the chat-engine (sidecar)

@@ -251,7 +251,7 @@ export function endGuest(name) {
  *   remote(projectId: string, url?: string): Promise<any>, token(projectId: string, token: string|null): Promise<any>,
  *   push(projectId: string): Promise<any>, pull(projectId: string): Promise<any>, capture(rect: any): Promise<any>,
  *   answer(o: any): Promise<any>, canCommand(projectId: string): Promise<any>, commands(): Promise<any>, commandsOff(projectId: string): Promise<any>,
- *   onEvent(fn: (msg: any) => void): void}}
+ *   documents(what: string, id: string, ...args: any[]): Promise<any>, onEvent(fn: (msg: any) => void): void}}
  */
 export function studioDoor() {
   const api = preloadProp('studio', ['prompt', 'stop', 'status', 'serve', 'onEvent']);
@@ -259,8 +259,9 @@ export function studioDoor() {
   /** @param {string} op @param {any[]} args */
   const call = (op, args) => Promise.resolve()
     .then(() => api[op](...args))
-    .then((r) => (r && typeof r === 'object' && (r.ok === true || typeof r.code === 'string')
-      ? r : { ok: false, code: 'E_IO', message: 'no answer from the main process' }),
+    // A refusal with words and no code (documents.ts, capture.ts) is an answer: its words are what the person reads.
+    .then((r) => (r && typeof r === 'object' && (r.ok === true || typeof r.code === 'string' || typeof r.message === 'string')
+      ? (r.ok === true ? r : { code: 'E_IO', ...r }) : { ok: false, code: 'E_IO', message: 'no answer from the main process' }),
     (e) => ({ ok: false, code: 'E_IO', message: String(e && e.message ? e.message : e) }));
   /** An op an older shell may lack. @param {string} op @param {any[]} args */
   const opt = (op, args) => (typeof api[op] === 'function' ? call(op, args)
@@ -300,6 +301,9 @@ export function studioDoor() {
     // "Export as an app…" (src/main/exportApp.ts): what would go, then the folder; the page never learns where.
     exportPlan: (projectId) => opt('exportPlan', [String(projectId)]),
     exportApp: (projectId, o) => opt('exportApp', [String(projectId), o]),
+    // The folder of documents of a project, or of an Agent box (src/main/documents.ts): state, choose, accept, stop, again, forget, open; refresh, ask and boxes
+    // for LOL Computer. This page never learns where it is.
+    documents: (what, id, ...args) => opt('documents', [String(what), String(id), ...args]),
     // VIBE_ANNOTATE: the window's own pixels in a rectangle (src/main/capture.ts). Optional: an older shell has none.
     capture: (rect) => (typeof api.capture === 'function' ? call('capture', [rect])
       : Promise.resolve({ ok: false, code: 'E_RUNTIME', message: 'this app cannot picture the page' })),
@@ -416,5 +420,10 @@ export async function tablesOf(projectId) { const door = tablesDoor(); const l =
 export function writeByHand(projectId, write) { const p = (hands.get(projectId) || Promise.resolve()).then(write, write); hands.set(projectId, p.catch(() => {})); return p; }
 /** Who reads what a person sees of a project waits for this first. @param {string} projectId @returns {Promise<any>|undefined} */
 export const lastByHand = (projectId) => hands.get(projectId);
+/** What the person had set in a film and a reply wrote over, while it is put back (ui/film-panel.mjs ▸ STREAM_END). Of every film together: two chats can hold the same one. @type {Set<Promise<any>>} */ const endings = new Set();
+/** @param {Promise<any>} work one that fails is over too @returns {Promise<any>} */
+export function ending(work) { const p = work.catch(() => {}).then(() => { endings.delete(p); }); endings.add(p); return p; }
+/** Who begins from a film, or writes in its folder, just after a reply waits for this first. Before `writeByHand`, never inside it: the putting back itself waits for the last write by hand. @returns {Promise<any>|undefined} */
+export const lastEnding = () => (endings.size ? Promise.all(endings) : undefined);
 /** A film's shot made by ComfyQ (src/main/shotJobs.ts), or null on a build without it. */
 export function shotsDoor() { return preloadProp('shots', ['cards', 'guide', 'tables', 'blender', 'of', 'make', 'stop', 'took', 'scenes', 'scene', 'sceneStop', 'onEvent']); }

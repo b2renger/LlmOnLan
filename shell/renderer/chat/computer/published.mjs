@@ -372,7 +372,9 @@ export function install(app) {
       field(t('publish.name'), el('input', ''), p.name, NAME_MAX, 'name'), field(t('publish.what'), what, p.what, WHAT_MAX, 'what'),
       doors('inputs', ins, p, t('publish.inputs'), ins.length ? t('publish.inputsHint') : t('publish.noInputs')),
       doors('outputs', outs, p, t('publish.outputs'), outs.length ? t('publish.outputsHint') : t('publish.noOutputs')),
-      el('p', 'comp-pub-hint', t('publish.privacy')));
+      el('p', 'comp-pub-hint', t('publish.privacy')),
+      ...doc.parts.filter((/** @type {any} */ x) => x.type === 'agent' && x.settings.folder).map((/** @type {any} */ x) => el('p', 'comp-pub-hint comp-pub-folder', t('publish.folder', { folder: x.settings.folder }))),
+      ...(doc.parts.some((/** @type {any} */ x) => x.type === 'agent' && x.settings.chat === true) ? [el('p', 'comp-pub-hint comp-pub-chat', t('publish.chat'))] : []));
   }
 
   const btn = /** @type {HTMLButtonElement} */ (el('button', 'comp-pub-open', t('publish.button')));

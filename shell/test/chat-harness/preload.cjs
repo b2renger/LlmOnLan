@@ -49,6 +49,11 @@ if (process.argv.includes('--lol-home=1')) api.home = {
     actions: (id) => ipcRenderer.invoke('lol:home:actions', id),
     command: (req) => ipcRenderer.invoke('lol:home:command', req),
 };
+// The boards that main finds when the page asks for one (src/main/serial.ts): two stand-ins, when a scenario says so (k75).
+api.serial = {
+    onChoose: (fn) => { window.addEventListener('harness-serial', () => fn([{ portId: '1', name: 'Arduino Uno' }, { portId: '2', name: 'Pico' }])); },
+    chosen: async () => true,
+};
 // The IDE's coding agent (docs/plans/IDE_PLAN.md), the SAME shape as shell/src/preload/index.ts, present only when
 // main.cjs wired the real runner over the mock dsh (build/main/studio.js exists).
 if (process.argv.includes('--lol-studio=1')) api.studio = {
@@ -78,6 +83,7 @@ if (process.argv.includes('--lol-studio=1')) api.studio = {
     pull: (projectId) => ipcRenderer.invoke('lol:studio:pull', projectId),
     exportPlan: (projectId) => ipcRenderer.invoke('lol:studio:export-plan', projectId),
     exportApp: (projectId, o) => ipcRenderer.invoke('lol:studio:export', projectId, o),
+    documents: (what, id, ...args) => ipcRenderer.invoke(`lol:documents:${what}`, id, ...args),
     install: () => ipcRenderer.invoke('lol:studio:install'),
     onEvent: (fn) => { ipcRenderer.on('lol:studio:event', (_e, msg) => fn(msg)); },
 };

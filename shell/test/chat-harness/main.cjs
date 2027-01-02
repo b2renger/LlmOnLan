@@ -405,10 +405,28 @@ function wireStudio() {
         projectsRoot: () => path.join(tmpDir(), 'projects'), appPath: path.join(__dirname, '..', '..'), name: async (id) => { try { return JSON.parse(fs.readFileSync(path.join(tmpDir(), 'projects', id, 'project.json'), 'utf8')).name; } catch { return null; } },
         pick: async () => { const d = path.join(tmpDir(), 'exported'); fs.mkdirSync(d, { recursive: true }); return d; }, reveal: (dir) => shellCalls.push({ op: 'reveal', path: dir }),
     }, (channel, fn) => { ipcMain.handle(channel, (_e, ...args) => fn(...args)); });
+    // "Documents…": the real folder of documents; the system's window is a stand-in that answers <tmp>/home/Cours 2026, and the farm's reader one that gives each file the text beside it (k72).
+    const docsMod = require(path.join(__dirname, '..', '..', 'build', 'main', 'documents.js'));
+    // LOL Chat's notes and workspace (k74): the real door, on a stand-in for Open WebUI that is as <tmp>/owui-notes.json says; what it is asked goes to <tmp>/owui-notes.jsonl. Another `version` there: LlmOnLan started again.
+    const notesMod = require('./mock-owui-notes.cjs'); /** @type {any} */ let notesDoor = null; let notesVersion = null;
+    const notes = notesMod.owui({ wrote: (q) => fs.appendFileSync(path.join(tmpDir(), 'owui-notes.jsonl'), `${JSON.stringify(q.m)}\n`) });
+    const chatDoor = () => {
+        let s = {}; try { s = JSON.parse(fs.readFileSync(path.join(tmpDir(), 'owui-notes.json'), 'utf8')); } catch { /* as it is at first */ }
+        notes.o.gone = s.gone; notes.o.tools = s.renamed ? notesMod.TOOLS().map((t) => (t.name === 'manage_note' ? { ...t, name: 'note' } : t)) : null;
+        if (!notesDoor || s.version !== notesVersion) { notesVersion = s.version; notesDoor = require(path.join(__dirname, '..', '..', 'build', 'main', 'chatDoor.js')).createChatDoor({ page: notes.page, ms: 3000 }); }
+        return notesDoor;
+    };
+    const documents = docsMod.createDocuments({
+        chat: new Proxy({}, { get: (_t, k) => chatDoor()[k] }),
+        dataDir: () => path.join(tmpDir(), 'data'), home: path.join(tmpDir(), 'home'), own: () => [path.join(tmpDir(), 'projects')], reader: () => ({ url: 'http://farm.test', key: 'k' }), there: () => null,
+        pick: async () => path.join(tmpDir(), 'home', 'Cours 2026'),
+        fetch: async (_u, o) => { await new Promise((r) => setTimeout(r, 700)); return { ok: true, status: 200, json: async () => [{ page_content: Buffer.from(o.body).toString('utf8'), metadata: { page: 1 } }] }; },
+    });
+    docsMod.installDocuments(documents, { not: (id) => (tables.film(id) ? 'A film of LOL Motion has no folder of documents.' : ''), forgot: (id) => studio.forgetDocuments(id), open: (dir) => shellCalls.push({ op: 'reveal', path: dir }) }, (channel, fn) => { ipcMain.handle(channel, (_e, ...args) => fn(...args)); });
     sweepTables = () => tables.sweep();      // as src/main/index.ts, each time the films are listed
     const make = () => factory({
         wall,
-        tables,
+        tables, documents,
         dataDir: () => tmpDir(),
         projectsRoot: () => path.join(tmpDir(), 'projects'),
         farm: () => ({ endpoint: 'http://127.0.0.1:9/v1', key: null, ctxPerSlot: 32768 }),
@@ -419,6 +437,7 @@ function wireStudio() {
         // three.js r187, copied into a project when its Preview first asks under vendor/three/ (LOLVIBE_SKILLS_PLAN step 2).
         threeLib: path.join(__dirname, '..', '..', 'assets', 'three-r187'),
         scultaLib: path.join(__dirname, '..', '..', 'assets', 'sculta-0.6.0'),
+        p5Lib: require(STUDIO_BUILD).p5Files(path.join(__dirname, '..', '..', 'renderer', 'chat')),
         pageLibs: path.join(__dirname, '..', '..', 'assets', 'agent-page'),
         pageAsks: pageRuns.handle,
         // The share listens on loopback in the harness (no firewall prompt) and answers to a TEST-NET name.

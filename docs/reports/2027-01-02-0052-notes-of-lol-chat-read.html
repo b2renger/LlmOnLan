@@ -1,0 +1,65 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>LOL Chat’s notes and workspace, read from LOL Vibe and LOL Computer</title>
+<link rel="stylesheet" href="../sessions/report.css">
+<style>.lead { font-size: 1.12rem; } td { vertical-align: top; } .num { text-align: right; white-space: nowrap; }</style>
+</head>
+<body>
+<header>
+<p class="when">Task report · 2027-01-02 · 00:52 · <a href="index.html">all the reports</a></p>
+<h1>LOL Chat’s notes and workspace, read from LOL Vibe and LOL Computer</h1>
+<p class="lead">You chose C on 1 January: a switch in <i>Documents</i>, off at first. It works, and goes out with v0.2.39 on Saturday 2 January. In the real client, the agent gave six right answers out of six from notes and a knowledge base, in two runs, and changed nothing in them.</p>
+</header>
+<main>
+<h2>What you do</h2>
+<ol>
+<li>In a project of LOL Vibe: <b>⋯</b> ▸ <b>Documents…</b> ▸ tick <b>LOL Chat’s notes and workspace</b>. It needs no folder; with one, the agent looks in both.</li>
+<li>Ask in your own words. The answer names the note or the document it comes from.</li>
+</ol>
+<p>The <i>Agent</i> box of LOL Computer has the same switch, under <b>Look in a folder…</b>. Tutorial 75 shows both.</p>
+<figure><img src="assets/2027-01-02/notes-vibe.webp" alt="LOL Vibe: one answer that names a note of LOL Chat and a document of its workspace, and the switch LOL Chat’s notes and workspace, ticked"><figcaption>One question, two places: a note (620 €) and a document of the workspace (1965). On the right, the switch.</figcaption></figure>
+<h2>What was measured</h2>
+<table>
+<tr><th>In the real client, with Qwen4: three notes and a knowledge base of three documents</th><th>Result</th></tr>
+<tr><td>Six questions: on a note, on a document, on both, and one that has no answer</td><td><b>6 of 6 right</b>, in two runs, 9 to 29 seconds each</td></tr>
+<tr><td>A folder and LOL Chat together, one question on both</td><td>Right, 12 seconds: the note, and the PDF with its page</td></tr>
+<tr><td>The switch taken off after an answer</td><td>In a new chat, it does not know. In the same chat, it repeats what it had answered, and can read nothing more</td></tr>
+<tr><td><i>“Add a line to my note”</i></td><td>It says that it cannot, and gives the line for you to put in</td></tr>
+<tr><td>An <i>Agent</i> box of LOL Computer, one question on both</td><td>Right, in two runs, 8 seconds</td></tr>
+<tr><td>LOL Chat with nothing in it</td><td>It says that there is nothing</td></tr>
+<tr><td>The notes, before and after</td><td>The same, to the letter, with the same dates</td></tr>
+</table>
+<h2>What the window showed, and is corrected</h2>
+<ul>
+<li><b>The agent looked for your note as a file.</b> Asked to add a line, it took 104 seconds to say no. We tried four wordings of what it is told. Two were worse: it made a file and called it your note, or answered from memory without looking. The one we kept was right six times out of six, in 12 seconds in the middle. The first one was right too, in 19: what you gain is time. A long wait can still come.</li>
+<li><b>The switch, pressed while LOL Chat is still starting,</b> stays off. It now says to try again in a moment.</li>
+</ul>
+<h2>What keeps it to reading</h2>
+<ul>
+<li><b>One door, and a list of ours.</b> Our program asks Open WebUI five questions and no other, with words that we wrote. The model gives words to look for, or a number of ours.</li>
+<li><b>One of the five tools could also write.</b> It is only ever asked to show a note. We took out each of the 33 checks of that door, one at a time: a test failed each time.</li>
+<li><b>An <i>Agent</i> box looks there only when you run it yourself.</b> A schedule, a page, a chat or a program gets the folder alone, and the answer says so.</li>
+<li><b>A new Open WebUI may change that door.</b> Then the switch goes off by itself, with a sentence. One command checks it at each update of Open WebUI.</li>
+</ul>
+<h2>What to know</h2>
+<ul>
+<li><b>LOL Vibe’s agent keeps what it read.</b> It is in its own record of the project, on this computer, for 30 days at most. Switch it off, and that record goes; the answers stay in your chats. The sheet says the first part; the privacy page does not yet, and the sentence for it is waiting for your yes.</li>
+<li><b>When nothing is found, it can still answer from memory.</b> It says so, but can be wrong: it was, once, on the size of the project groups in NSI. An answer that names no document is not from your documents.</li>
+<li><b>Qwen4 sometimes puts a word of another language in a French answer.</b> We saw Chinese in 2 answers of 85. It did so before this work too.</li>
+<li><b>In a note, accents count.</b> Open WebUI finds <i>sérigraphie</i> and not <i>serigraphie</i>. The agent knows it, and searches again with other words.</li>
+</ul>
+<h2>What nobody has tried</h2>
+<ul>
+<li><b>A Mac,</b> and your own notes.</li>
+<li><b>Hundreds of notes.</b></li>
+<li><b>Muse Glimmer 1.5</b> with the notes: only Qwen4 was asked.</li>
+<li><b>A real new version of Open WebUI.</b> We tried it with a stand-in.</li>
+</ul>
+<p>Steps 10 to 13 of test 75 in <a href="../HUMAN_TESTS.md">HUMAN_TESTS</a> are for this: about 10 minutes on your Mac.</p>
+<p>The page before this one: <a href="2027-01-01-2303-folder-of-documents-searched.html">the folder of documents</a>.</p>
+</main>
+</body>
+</html>

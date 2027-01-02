@@ -35,7 +35,7 @@ export const MAX_SEGMENT_LEN = 64;
 /** A resolved absolute path longer than this is refused BEFORE the call (Windows MAX_PATH slack). */
 export const MAX_ABS_LEN = 240;
 
-const RESERVED = new Set([
+export const RESERVED: ReadonlySet<string> = new Set([
     'con', 'prn', 'aux', 'nul',
     // CONIN$/CONOUT$ are console devices too, and `$` is a legal filename character, so they get
     // past every other rule here: `write(id, 'conout$.md')` used to succeed.

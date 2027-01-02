@@ -253,12 +253,32 @@ Text in 3D and a few other three.js extras are not there: the agent builds the s
 (The skill is adapted from three.js's own instructions for language models and from
 [threejs-skills](https://github.com/CloudAI-X/threejs-skills), both MIT.)
 
+### Sketches with p5.js
+
+*Since v0.2.39.* Ask for a sketch with p5: *"un croquis p5.js : des cercles qui suivent la souris"*, *"a p5 sketch of rain, with a slider for the wind"*. p5.js (version 1.11) is put in the project, in
+`vendor/p5/`, the first time the **Preview** opens the page, as three.js is: the sketch works without the internet, travels with the project, and is checked after each reply (*When the page has errors*, below).
+p5.sound is not there, and no picture, font or sound comes with it: put your own files in the project first. A page that already loads p5 from the internet stays as it is; ask the agent to *"use the project's own p5"* to change it.
+
 ### A scene for a headset (webxr-quest)
 
 *Not released yet.* Say *headset*, *Quest*, *VR* or *mixed reality*: *"une scène en réalité mixte pour le Quest 3, où une balle
-va et vient devant moi et passe derrière les vrais meubles"*, *"a VR room with five cubes on a table, that I can pick up with my
-hands"*. The agent writes `index.html`: on a screen, a 3D scene to turn with the mouse; in the browser of a Meta Quest headset,
-the same scene with a button to enter it, in your room or in a virtual one.
+va et vient devant moi et passe derrière les vrais meubles"*. The agent writes `index.html`: on a screen, a 3D scene to turn with
+the mouse; in the browser of a Meta Quest headset, the same scene with a button to enter it, in your room or in a virtual one.
+
+**With your hands.** LlmOnLan brings a finished scene: a stage designer's model on your real table. Ask for it (*"mets dans ce projet
+ton exemple à prendre avec les mains, pour le Quest 3"*), try it, then ask for yours in the same project (*"garde les mêmes gestes et
+remplace le décor par une nature morte"*). A scene you ask for directly has the same hands. What the hands do:
+
+| | In the headset | With the mouse |
+|---|---|---|
+| Take a piece, put it elsewhere | pinch it, carry it, open the fingers | drag it |
+| Take the whole model | pinch its wooden edge | |
+| Make it bigger, turn it | pinch with both hands, then move them apart or around | the wheel; drag beside the pieces |
+| Press a button, touch somebody | one fingertip | click |
+| Wake the footlights | an open palm, close above them | point at them |
+
+With the controllers, the trigger does what the pinch does, at a distance. In `index.html`, part 2 is the scene, made to be changed;
+part 1 is what a scene is made with, and the others (the hands, the mouse, the headset) work for any scene.
 
 The headset is on the same Wi-Fi as this computer:
 1. Look at the page in the **Preview** first (LlmOnLan then puts three.js in the project), and press **Share on the LAN**. Leave
@@ -270,7 +290,7 @@ The headset is on the same Wi-Fi as this computer:
    *Insecure origins treated as secure*, choose *Enabled*, then *Relaunch*.
 4. Open the address again, press the button, and allow the spatial data: without it nothing hides behind the real furniture.
 
-**The number at the end is the same each time you share this project** (since v0.2.40), so step 3 is done once. Two things change the
+**The number at the end is the same each time you share this project** (since v0.2.39), so step 3 is done once. Two things change the
 address: another network, which gives this computer another number at the beginning; and another program that took the number at the end,
 which the panel tells you. Vouch only for your own computer's address, and take it out of the field when you no longer need it.
 
@@ -358,12 +378,14 @@ each with its file and line. Press **Try to fix the errors** to send them to the
 Nothing goes to the agent unless you press it.
 
 - That hidden run reaches nothing outside your project: not the farm, not a device, not the internet.
-- A page that loads code from the internet (three.js from jsDelivr, say) says *it was not checked*: without that code
+- A page that loads code from the internet (an older p5 sketch, say) says *it was not checked*: without that code
   it would show errors it does not have.
 - A page that gets data or pictures from elsewhere (the farm, a web address) says *the check runs the page offline*,
   and names where: that part did not run, so its errors, if any, are not in the list. A web font or a stylesheet gets
   no such line: no code waits for it.
 - A page that never answers (an endless loop) is stopped after 10 seconds and says so.
+- *Since v0.2.39.* A drawing with no place is said too: *"A drawing was given a position or a size that is not a number, so it does not show (sketch.js, line 24)."* The browser says nothing of it: the ball is
+  simply not there. It is for drawings on a canvas (p5.js too), not for 3D.
 - With **Plan first** on, the agent first answers the button with a plan: press **Go ahead** to let it fix the page.
 
 ## 4. Share on the LAN

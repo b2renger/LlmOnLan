@@ -181,6 +181,11 @@ export default (test) => {
     }
     fs.writeFileSync(at('.gitignore'), 'shots/01/shot.mp4\n'); fs.mkdirSync(at('shots/01'), { recursive: true }); fs.writeFileSync(at('shots/01/shot.mp4'), 'FILM');
     await held(at('.gitignore'), () => assert.rejects(G.commitAll(dir, 'x'), /EBUSY/, 'its lines unread, the films would go in'));
+    // One in a folder of the project, as a private list beside a page's data: git's own listing says nothing of it, and takes the file.
+    fs.mkdirSync(at('data/old'), { recursive: true }); fs.writeFileSync(at('data/.gitignore'), 'class.csv\n'); fs.writeFileSync(at('data/old/class.csv'), 'names'); fs.writeFileSync(at('data/b.txt'), 'b');
+    await held(at('data/.gitignore'), () => assert.rejects(G.commitAll(dir, 'x'), /EBUSY/, 'a file that it names would go in'));
+    const kept = await names(dir, await G.commitAll(dir, 'You: data')); assert.ok(kept.includes('data/b.txt') && !kept.includes('data/old/class.csv'), String(kept));
+    await held(at('data/.gitignore'), () => assert.rejects(G.leftOut(dir, ['data/old/class.csv']), /EBUSY/));
   });
 
   test('project git: what LlmOnLan leaves out of the history stays out, and on the disk, back to before its line was in .gitignore and forward again', async () => {
@@ -193,6 +198,16 @@ export default (test) => {
     // A history that an older LlmOnLan has filled so: they leave it, and stay on the disk.
     fs.rmSync(path.join(dir, '.gitignore')); assert.deepEqual(await names(dir, await G.commitAll(dir, 'Back to: Agent: the list')), ['.gitignore', ...Object.keys(drawn)].sort());
     assert.deepEqual(await names(dir, await G.restore(dir, v2)), ['.gitignore', ...Object.keys(drawn)].sort()); there(); put('shots/01/shot.mp4', drawn['shots/01/shot.mp4'] = 'drawn again'); assert.equal(await G.commitAll(dir, 'You: before this reply'), null, 'and nothing of them comes back');
+  });
+
+  // What a Push sends is what the versions hold. A Mac often writes é as two signs in the name of a file; typed in .gitignore it is one.
+  test('project git: a file that .gitignore names is in no version, in either way of writing an accent', async () => {
+    const [one, two] = ['NFC', 'NFD'].map((form) => 'élèves.csv'.normalize(form));
+    for (const line of [one, two]) for (const name of [one, two]) {
+      const first = async (rules) => { const dir = tmp('accent'); for (const [n, t] of [['.gitignore', rules], [name, 'x'], ['other.csv', 'x']]) fs.writeFileSync(path.join(dir, n), t); const has = await names(dir, await G.commitAll(dir, 'Agent: first', G.AGENT)); assert.equal(await G.commitAll(dir, 'You: nothing new'), null); return has; };
+      assert.deepEqual(await first(`${line}\n`), ['.gitignore', 'other.csv']);
+      assert.deepEqual(await first(`*.csv\n!${line}\n`), ['.gitignore', name], 'an exception lets it in');
+    }
   });
 
   test('project git: no version while a merge the person began with git is not finished; Go back says why, and writes nothing', async () => {

@@ -40,7 +40,7 @@
   is rewritten by `design/svg-sanitize.mjs` before it leaves the box, as text with the `svg` format — a Preview draws it,
   a File saves it; busy and starting pause the run, as the Sound box's do, and Run all carries on), **Agent** (P4, 2026-09-27, `graph/parts/agent.mjs`: a model in ≤ 12 short steps, each ONE tool —
   `run_code` in the sandbox over the labelled inputs and earlier results, `fetch` on hosts a PERSON listed on the box
-  (exact names, through `io.ts`), `laya`, `answer` — JSON mode through the same ask door, a result shown to the model whole under 4,000 characters, else shortened with what is
+  (exact names, through `io.ts`), `laya`, `search_documents` and `read_document` in the folder a PERSON chose for the box (below), `answer` — JSON mode through the same ask door, a result shown to the model whole under 4,000 characters, else shortened with what is
   missing (2026-12-30), the last step only an answer, one generation per step on
   the Cap (the plan quotes `1–N` via `mostGenerations`); a failed or malformed step is fed back, and so is an `answer` with nothing in it (2026-12-29, released in v0.2.33: Qwen4 did it in 2 runs of 3, and the box ended on its steps alone); a run going round in circles stops early and says why (`loopOf`, 2026-11-18: the same step with the same result three times in a row, or two steps back and forth A B A B; a step whose result changed never counts; plans ▸ Next 13); the answer carries
   every step and its result; no output tool, never arms), **Converse** (2026-10-12, `graph/parts/converse.mjs` + the pure
@@ -110,7 +110,7 @@
   (default off) decides thinking: off, lists, JSON, agent steps and **code answers** (an Instruction with a code kind:
   p5, three, SVG, HTML, a Code box's program; owner 2026‑11‑14, widening decision 9) send thinking off (`runner.mjs`
   `meteredAsk` for a code answer, `app/ask.mjs`'s JSON lane for the rest); yes/no decisions and prose keep the model's default.
-  **On Muse Glimmer the JSON lane never sends `response_format`** (`ask.mjs` `ASKED_IN_WORDS`, v0.2.40): held by it, the model answered at random in valid JSON, which the ladder cannot see (RESULTS 2027-01-01).
+  **On Muse Glimmer the JSON lane never sends `response_format`** (`ask.mjs` `ASKED_IN_WORDS`, v0.2.39): held by it, the model answered at random in valid JSON, which the ladder cannot see (RESULTS 2027-01-01).
   The farm's gate repairs the same thing for every program from the release after farm-v0.0.74; this rule covers the farms before it.
   **A p5 sketch gets one second try** ([SKETCH_RETRY_PLAN](../plans/SKETCH_RETRY_PLAN.md), the owner's "error once",
   2026-12-07, since client v0.2.27): an Instruction whose code kind is p5 draws its answer once in the guest, as its Preview
@@ -132,7 +132,7 @@
   `d3.`, an HTML page's scripts too since 2026-12-30); `sandbox/host.mjs` is the only iframe maker; the main process lets a subframe load only the app's own
   `runner.html`, compared without regard to case on Windows, `util.ts sameFileUrl`: an app path spelt `c:\` refused it
   and no sandbox started, review 2026-11-15, v0.2.18). The iframe is a child of `<body>`, out of sight, not of the Computer: that one has no layout while
-  LOL Vibe is on screen, and a graph run by a page then drew in a frame of 0 × 0: the picture of an HTML page came back half empty (2027-01-01, for v0.2.40). A guest that stops answering (a loop) is torn down and rebuilt,
+  LOL Vibe is on screen, and a graph run by a page then drew in a frame of 0 × 0: the picture of an HTML page came back half empty (2027-01-01, for v0.2.39). A guest that stops answering (a loop) is torn down and rebuilt,
   never re-run; three such stalls in a minute pause it until a person runs again. Main ends its process at that moment (2026-12-30, `pageWindow.ts` `endGuest`, by the frame's name): left alone it spun a core for about 12 s, and after a sketch that had tried to leave for a website it never ended, with every new guest put into it: no box could draw until the app restarted.
   **All guests share one process**, those of LOL Vibe's page in its own window too (measured 2026-12-31), so a loop in one
   stops them all, and nothing tells whose it was: the first watchdog to fire has the process ended, and `host.mjs`
@@ -164,7 +164,7 @@
   typed — run in main (`src/main/io.ts`): http(s), never loopback/link-local/farm ports, ≤ 1 MB text, keeps
   its last copy offline; an **Open data** box sends GETs to www.data.gouv.fr and tabular-api.data.gouv.fr only,
   derived from the dataset link a person pasted (nothing from the graph), each through the same `io.ts`; an **Agent** box's prompts (its task, a sketch of its inputs and
-  results) go to the farm like an Instruction's, and its `fetch` steps GET addresses the MODEL picks, but only on the hosts a
+  results, the passages it read in its folder of documents and the names of the files there) go to the farm like an Instruction's, and its `fetch` steps GET addresses the MODEL picks, but only on the hosts a
   person listed on the box, through `io.ts` (a URL can carry what the model read — the listed hosts are the boundary); a
   **Send** box's value goes to the target a person set, only while the outputs are armed; a **Home** box asks the linked
   Home Assistant for the devices a person ticked, and a **Home command** box sends it its one command only while the
@@ -191,13 +191,13 @@
   also answer Open WebUI's web search, `POST /web/search` → `src/main/webSearch.ts`): Open WebUI's models list, build, correct (since 2026-12-29, released in v0.2.33:
   `remove_box`, `remove_arrow`, `rename_graph`) and run graphs through `computer/mcp-tools.mjs` — the Computer's own debug doors; no tool arms the outputs, and while a person has
   them armed NO tool changes or runs a graph (reading stays open); what only a person chooses (a Fetch address, an Open data
-  link, an Agent's hosts, a USB board, Listen, a Home box's devices, a Home command's device/action/data) is dropped from a model's settings and reported as left for a person.
+  link, an Agent's hosts, its folder of documents and its mark of LOL Chat's notes, a USB board, Listen, a Home box's devices, a Home command's device/action/data) is dropped from a model's settings and reported as left for a person.
   Since 2026-12-31 a setting the box does not have is not kept either: the answer names those it has (`not_settings`, `settings_of_this_box`), and `list_box_types` names them before.
   Since 2026-12-30 (released in v0.2.33) a picture, a sound or a file in a box is told to a model by its kind and size, never sent as text, a text over 20,000
   characters is cut with its length, and `run_graph` says how the run ended in the run bar's own words (`ended`), or at 270 s that the graph still runs, to be read later with `read_graph`.
   **A published graph is a tool of its own** (since 2026-12-29, released in v0.2.33; COMPUTER_BACKEND_PLAN step 2): *Publish* in the run bar opens a
   panel (`computer/published.mjs`, the run itself in `computer/run-copy.mjs`, rules in `graph/publish.mjs`) with a name, a sentence for the model, the Text boxes a chat fills in and the
-  boxes whose text goes back; the graph then joins the same MCP list as `graph_<name>` (24 at most), so LOL Vibe's agent sees it too while
+  boxes whose text goes back (the text alone when the graph gives one answer; else each under its name, also when a *Condition* let a single one through); the graph then joins the same MCP list as `graph_<name>` (24 at most), so LOL Vibe's agent sees it too while
   *Use the Computer* is on. The record is `doc.settings.publish`: no tool can write it, and a copy or an imported file arrives unpublished. A call runs a
   **copy** with a runner of its own, the Computer hidden or not: the person's graph, texts, answers and run history stay as they are. One run at a time:
   calls wait in a line, a person's run and `run_graph` are refused meanwhile (and a call is told *busy* during a person's run), a bar above the canvas
@@ -217,11 +217,11 @@
   it: another web site (the request's `Origin` is checked), an input the graph does not take (named, with where to tick it), a second request while one runs, more than 12 MB (answered 413 with its own sentence; the helper makes a photo smaller first). Same line, same rules as a chat's call, but it waits to the end (20 minutes at most). `takePicture()` opens
   LlmOnLan's own camera window, since a page in the Preview cannot open the camera: after the question of the turn, never behind it, and not for 1.5 s after a *Cancel*. The page check runs a page with this road cut. Leaving LOL Vibe empties the Preview, which ends a page's run;
   *Open in browser* keeps it. Left out: sound and documents as ways in; a list of pictures comes out as text. Tests: `computer-publish`, `studio`, harness `k46`.
-  **The same graph outside LlmOnLan** (EXPORT_PROJECT_PLAN step 1, for v0.2.40; the button and the folder are in [client.md](client.md)): in an exported app it runs in
+  **The same graph outside LlmOnLan** (EXPORT_PROJECT_PLAN step 1, for v0.2.39; the button and the folder are in [client.md](client.md)): in an exported app it runs in
   the page, by these same files, copied at the export (`renderer/chat/export/engine.mjs` and every module it imports; nothing in LlmOnLan loads that one). `run-copy.mjs` is the part
   both share: what the page gives goes into the boxes, a copy runs, what the ticked outputs hold comes back. So **a box that imports something new, or reads a new `window.lol…`,
   is also a change to the exported apps**. `graph/outside.mjs` has the list of the boxes that work there (Text, Image, Instruction, Split, Repeat, Filter, Collect, Condition, Toggle,
-  Timer, Code, Preview, Render) and decides what leaves: the boxes that an output is made from, without the words and pictures they were tried with, without any result.
+  Timer, Code, Preview, Render) and decides what leaves: the boxes that an output is made from, without any result. A box that the page fills goes empty; any other goes with what is in it, a picture and its file's name too, and the export names each Text or Image box of that kind first (`filled`).
   Another box refuses there in its own name; the export names it first. One thing at a time there too; no question, since the person who exported said yes; the camera
   is a small window over the page. Every Instruction asks the one model of `settings.json`, whatever model the box names here. Tests: `export-app`, harness `k69`. Since 2026-09-30 the MCP
   server also answers **Home Assistant** itself, in main (`src/main/homeAssistant.ts`, [docs/HOME_ASSISTANT.md](../../docs/HOME_ASSISTANT.md)), listed only
@@ -254,6 +254,16 @@
   plans, archived: [plan](../../docs/archive/plans/COMPUTER_PLAN.md), [live plan](../../docs/archive/plans/COMPUTER_LIVE_PLAN.md),
   [voice plan](../../docs/archive/plans/COMPUTER_VOICE_PLAN.md), [ecosystem plan](../../docs/archive/plans/ECOSYSTEM_PLAN.md); a dated
   [status report](../../docs/archive/COMPUTER_STATUS.md) to 12 Oct; their leftovers go to [docs/plans/README.md](../../docs/plans/README.md).
+- **The folder of documents of an *Agent* box** ([EXPLORE_DOCUMENTS_PLAN](../plans/EXPLORE_DOCUMENTS_PLAN.md) step 2, 2027-01-01, **in no release yet**; `graph/parts/agent-folder.mjs`, `ui/documents-box.mjs`, `src/main/documents.ts`,
+  which [client.md](client.md) ▸ *Documents…* explains): *Look in a folder…* on the box opens the sheet of LOL Vibe, in the words of a graph.
+  - **Whose it is:** main keeps the folder under the graph's id and the box's together. The graph has `settings.folder`, the folder's **name**, a label. What main has decides, never the label: a copy, an import or another computer has the name and no folder, its face says *Not chosen for this box on this computer*, and a run stops in words before the farm is asked.
+  - **The run** has two tools more, `search_documents` and `read_document`, by the document's number. Choosing a folder sets *Steps at most* to 12 when it was 6. What a search gave is shown to the model whole, the last one first, in half of the farm's window; what no longer fits is cut at 4,000 characters. Without a folder, the prompt and the answer's shape are what they were, to the letter.
+  - **`run.person`** (`graph/runner.mjs`): true for ▶, *Run all*, a *Button*, *Resume* and the run bar's own buttons. Only then is the folder looked through again and a changed file read, three seconds at most. A Trigger, a Watch box, the MCP tools, a page and a chat say nothing, and search what was read.
+  - **Cleared** with the files of the graphs, at the same moments (`computer/media.mjs` ▸ `sweep`: a graph opened or deleted): the text of a box that no saved graph, not the open one and not its Undo holds. Not within ten minutes of a folder given or read; not when the graphs cannot be read; not in a session that is not this data folder's (`graphs`, when the folder did not open at the start: every box would seem gone). An Undo or a Redo leaves the name on the box as it is, as a Preview's *Live* (`graph/undo.mjs` ▸ `VIEW_SETTINGS`): the *Publish* panel tells by it who can learn what is in the folder.
+  - **What stays after *Forget this folder*:** the answers of the box: what the model wrote, and for each step the words it looked for and the names of the documents (`placesOf`), never their text. They are in the graph, in a `.lolgraph.json` exported with its results, and in what the MCP tools, a page or a chat get. The *Record log* keeps the box's requests, as any other's, while a person has it on.
+  - **Who can ask:** whoever can run the graph (its page on the network, a chat, an MCP program), and the sheet says so. `folder` is a person's alone (`graph/person-only.mjs`). In an exported app the *Agent* box does not work, and neither its task nor the folder's name leaves (`graph/outside.mjs`).
+  - **LOL Chat's notes and workspace** (step 4, 2027-01-01, **in no release yet**): a switch in the same sheet, kept by main for this box (`chatDoor.ts`, [client.md](client.md) ▸ *Documents…*). The graph has a mark only, `settings.chat`, a person's alone. **Only a run with `run.person` looks there:** it opens all of a person's notes, not one folder that they chose. Any other run has the folder alone, and its answer ends with a line that says so; a box with no folder stops, in words, before the farm is asked. A mark without the switch (a copy, an import, another computer) stops too. An Open WebUI that no longer fits: the folder goes on, with a line under the answer. Switched on, *Steps at most* goes from 6 to 12, as for a folder. The *Publish* panel says what a page or a chat does not get.
+  - Units `documents`, `chat-door`, `agent-part`, `computer-media`, `person-only`, `export-app`; harness `k73`, `k74`.
 - **A box's input dots** (COMPUTER_DOTS_PLAN, 2026-11-28, in v0.2.22):
   - **Even spacing by default.** A box's input dots sit evenly down its left edge, in the order of its spec's
     `inputs`.

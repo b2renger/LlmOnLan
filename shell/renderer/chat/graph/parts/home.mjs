@@ -138,7 +138,7 @@ async function choose(ctx, anchor, o) {
       el.append(done);
     }
     fill();
-    search.focus();
+    search.autofocus = true;   // as the sheet is shown: here it cannot take the focus yet, and the keys would stay with the graph
   });
 }
 

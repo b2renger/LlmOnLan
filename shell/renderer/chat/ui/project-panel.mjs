@@ -19,12 +19,13 @@ import { seesPictures, chatModel } from '../projects/handover.mjs';
 import { createLayer, annotationName, annotationMessage } from '../projects/annotate.mjs';
 import { readFilm, staysHere } from '../projects/film.mjs';
 import { isChart } from '../projects/charts.mjs';
-import { madeOfTable, writeByHand } from '../projects/bridge.mjs';
+import { madeOfTable, writeByHand, lastEnding } from '../projects/bridge.mjs';
 import { SIZES, SIDE_MIN, SIDE_MAX, side, sizeOf, fitScale } from '../projects/preview-sizes.mjs';
 import { readImage } from '../computer/intake.mjs';
 import { icon } from './layout.mjs';
 import { installRow } from './agent-install.mjs';
 import { createExportBox } from './export-app.mjs';
+import { createDocumentsBox } from './documents-box.mjs';
 import { servedFrame, servedTalk, createSandbox } from '../sandbox/host.mjs';
 import { readNodeLink, graphProgram, MAX_NODES, MAX_LINKS } from '../sandbox/graph-view.mjs';
 import '../strings/parts-preview.en.mjs';
@@ -371,6 +372,9 @@ function createPanel(host, app) {
   // Export as an app… (EXPORT_PROJECT_PLAN step 1): a folder that runs without LlmOnLan; a box under the bar says first what goes. Not for a film, which is saved as a video.
   const exporting = createExportBox({ app, door, make, button });
   const exportBtn = button(t('export.button'), 'chat-proj-export-btn', () => { if (projectId) exporting.toggle(projectId); }, t('export.tip'));
+  // Documents… (EXPLORE_DOCUMENTS_PLAN step 1): a folder of the person's, which the agent of this project looks into. Not for a film.
+  const documents = createDocumentsBox({ door, make, button });
+  const documentsBtn = button(t('documents.button'), 'chat-proj-docs-btn', () => { if (projectId) documents.toggle(projectId); }, t('documents.tip'));
   // VIBE_REDESIGN_PLAN C3: one line — the name and its ▾ (Other project), three icons, and ⋯ for what a person sets
   // less often (the same buttons, in a small menu). Keep going until done moved beside the message box (a composer
   // action below), with Plan first.
@@ -384,7 +388,7 @@ function createPanel(host, app) {
   const moreMenu = make('div', 'chat-proj-more-menu');
   moreMenu.setAttribute('role', 'menu');
   moreMenu.hidden = true;
-  moreMenu.append(exportBtn, schedBtn, skillsBtn, compBtn, runBtn, cmdBtn, cmdListBtn);
+  moreMenu.append(documentsBtn, exportBtn, schedBtn, skillsBtn, compBtn, runBtn, cmdBtn, cmdListBtn);
   cmdBtn.hidden = cmdListBtn.hidden = true;   // from the first instant: painted only once the project is read (below), and on a slow Mac they were there before that (projects/offered.mjs)
   const moreWrap = make('div', 'chat-proj-more-wrap');
   moreWrap.append(moreBtn, moreMenu);
@@ -637,7 +641,7 @@ function createPanel(host, app) {
     gitRow(
       button(t('project.push'), 'chat-proj-push', () => { if (door) void gitAct(() => door.push(projectId), t('project.pushed', { host: remoteHost() })); }, t('project.tipPush')),
       // Written by the person's hand, as Go back is: the film opened meanwhile, and a message, wait for what it brings.
-      button(t('project.pull'), 'chat-proj-pull', () => { const of = projectId; if (door) void gitAct(() => writeByHand(of, () => door.pull(of)), t('project.pulled', { host: remoteHost() })); }, t('project.tipPull'))),
+      button(t('project.pull'), 'chat-proj-pull', () => { const of = projectId; if (door) void gitAct(async () => { await lastEnding(); return writeByHand(of, () => door.pull(of)); }, t('project.pulled', { host: remoteHost() })); }, t('project.tipPull'))),
     gitNote,
   );
   paneHistory.prepend(gitBox);
@@ -663,7 +667,7 @@ function createPanel(host, app) {
   tabsRow.append(tabs, filesWrap);
   view.append(tabsRow, panePreview, paneCode, paneChanges, paneHistory);
   cols.append(view);
-  main.append(bar, shareNote, keepNote, compNote, runNote, cmdNote, schedBox, skillsBox, cmdBox, exporting.el, model, cols);
+  main.append(bar, shareNote, keepNote, compNote, runNote, cmdNote, schedBox, skillsBox, cmdBox, documents.el, exporting.el, model, cols);
   root.append(empty, main);
 
   // ---- behaviour -----------------------------------------------------------------------------------
@@ -866,7 +870,8 @@ function createPanel(host, app) {
   /** Make the files what they were at `oid` — a new commit, so it can be undone the same way. @param {string} oid */
   async function goBack(oid) {
     if (!door) return;
-    const of = projectId; const work = writeByHand(of, () => door.restore(of, oid)); going.set(of, work); const r = await work;
+    const of = projectId; if (lastEnding()) await lastEnding();      // just after a reply, or what is put back then would be written over the version they go back to
+    const work = writeByHand(of, () => door.restore(of, oid)); going.set(of, work); const r = await work;
     if (!(r && r.ok)) { commitView.prepend(make('p', 'chat-proj-note', String((r && r.message) || ''))); return; }
     if (r.left && r.left.length && app.dialogs) app.dialogs.toast(t('project.linksLeft', { list: r.left.join(', ') }), { kind: 'info' });
     reloads += 1;
@@ -1104,7 +1109,7 @@ function createPanel(host, app) {
     const r = await app.projects.listFiles(projectId);
     if (mine !== epoch) return;
     files = r && r.ok ? r.files.slice().sort((a, b) => a.path.localeCompare(b.path)) : [];
-    exportBtn.hidden = files.some((f) => f.path === 'film.json');
+    exportBtn.hidden = documentsBtn.hidden = files.some((f) => f.path === 'film.json');
     paintFiles();
   }
 
@@ -1137,7 +1142,7 @@ function createPanel(host, app) {
 
   async function saveFile() {
     if (!projectId || !openFile || area.disabled) return;
-    const of = projectId; const rel = openFile; const text = area.value; const mtime = openMtime;
+    const of = projectId; const rel = openFile; const text = area.value; const mtime = openMtime; if (lastEnding()) await lastEnding();
     // After a Go back at work, which wrote over it, in no version; not after a Pull, which can be long (it is refused then, and this is kept). Who reads the project, or writes it whole, waits for it.
     const w = Promise.resolve(going.get(of)).then(() => app.projects.write(of, rel, text, mtime ? { ifMtime: mtime } : undefined)); void writeByHand(of, () => w);
     const r = await w;
@@ -1233,7 +1238,7 @@ function createPanel(host, app) {
     const own = ctx && ctx.thread;
     const id = (ctx && ctx.studio && ctx.studio.projectId) || (own && own.studio && own.studio.projectId) || '';
     // The git address too: one typed for the last project is not this one's (loadRemote fills an empty field).
-    if (id !== projectId) { exporting.close(); projectId = id; openFile = ''; files = []; serveUrl = ''; area.value = ''; openText = ''; codeName.textContent = ''; tab = 'preview'; remoteIn.value = ''; shownRemote = ''; cmdWhy = ''; }
+    if (id !== projectId) { exporting.close(); documents.close(); projectId = id; openFile = ''; files = []; serveUrl = ''; area.value = ''; openText = ''; codeName.textContent = ''; tab = 'preview'; remoteIn.value = ''; shownRemote = ''; cmdWhy = ''; }
     planSeen(app.state && app.state.threadId, !!projectId);
     empty.hidden = !!projectId;
     main.hidden = !projectId;

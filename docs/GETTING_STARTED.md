@@ -21,7 +21,7 @@ You set up the farm once per GPU box, and everyone else just installs the client
 
 | What | Size |
 |---|---|
-| The model everyone gets: documents, pictures and a little code (it also reads scanned pages). Route B: `gemma4:26b`, for GPUs of 24 GB and above. Route A: the one its first screen picks for the computer (since 2026-12-30, not released yet): `gemma4:e4b` 6.6 GB, `gemma4:12b` 8 GB, `gemma4:26b` 19 GB or `qwen4:35b-a3b` 37 GB | ~19 GB |
+| The model everyone gets: documents, pictures and a little code (it also reads scanned pages). Route B: `gemma4:26b`, for GPUs of 24 GB and above. Route A: the one its first screen picks for the computer (since farm-v0.0.73): `gemma4:e4b` 6.6 GB, `gemma4:12b` 8 GB, `gemma4:26b` 19 GB or `qwen4:35b-a3b` 37 GB | ~19 GB |
 | `gemma4:12b` — the `preinstall` model that reads scanned pages beside vLLM (never offered to people). Route A leaves it out on a computer that gets the 12B or the E4B | ~8 GB |
 | LiteLLM / SearXNG / OCR venvs | ~1 GB |
 | *With an NVIDIA GPU (Windows x64, DGX Spark):* document search — llama.cpp's build (with its CUDA runtime) and EmbeddingGemma 2 | ~1.2 GB |
@@ -410,7 +410,7 @@ offer one ([privacy](context/privacy.md)).
 ## 4. A room full of people (capacity) & multiple GPU boxes
 
 > ### Serving a group? Set the farm up first.
-> **The quickest way: a preset.** The **Presets** card at the top of the panel (**By use** in the next release, under **Get started**) sets the farm up for a session in
+> **The quickest way: a preset.** The **Presets** card at the top of the panel (**By use**, under **Get started**, since farm-v0.0.73) sets the farm up for a session in
 > one go: **Balanced** (the farm as it ships), or **Documents**, **LOL Vibe** or **Computer**, each picked for this
 > box from measurements, for the most people. **Review…** says why, what would change, what restarts and what must
 > be downloaded first, and changes nothing. **Apply** (it reads *Apply Balanced*, *Apply Documents*, …) does it as one job, once any download is done. Anything stays
@@ -501,8 +501,8 @@ other machine on the LAN it's `http://<box-ip>:41997/lol/admin` with the token t
 applies each change itself, restarting only what it must (on vLLM it asks first), *and* remembers it across
 restarts; only Ollama's people served at once waits for a farm restart.
 
-In the next release, the panel opens on **Get started**: three models, General, Code and Fast, and the farm picks the engine that runs each on
-this computer ([how it works](../farm/README.md#get-started-three-models)). Until then it opens on the **Presets** card ([§4](#4-a-room-full-of-people-capacity--multiple-gpu-boxes)): **Review…**
+Since farm-v0.0.73, the panel opens on **Get started**: three models, General, Code and Fast, and the farm picks the engine that runs each on
+this computer ([how it works](../farm/README.md#get-started-three-models)). Under it, **By use**: a preset for a kind of session ([§4](#4-a-room-full-of-people-capacity--multiple-gpu-boxes)): **Review…**
 then **Apply** sets the farm up for a kind of session, and a setting changed by hand afterwards marks the card *changed*. Then a
 **Serving** card that answers the two questions that used to need a config file:
 what users' model is called, and which engine is behind it. Under it, **one section per engine** — Ollama,
