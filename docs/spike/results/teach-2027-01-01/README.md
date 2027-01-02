@@ -78,8 +78,11 @@ The second part was chosen on the thirteen pictures above. Then, the rule writte
 |---|---|---|
 | A big title 99.6, a collage 100, large letters 100 | good | **good** |
 | An article with a picture 54.2, a map 0.8, a pale poster 0, a dense texture 0 | **good** | weak |
-| A logo of three equal sides 73.8 (and put in a wrong place 6 times), a portrait in lines 0 | weak | weak |
-| A sunset 5, a diagram 0, a form 0 | refused | refused |
+| A logo of three equal sides 73.8 (and put in a wrong place 6 times) | **good** | weak |
+| A portrait in lines 0, a form 0 | weak | weak |
+| A sunset 5, a diagram 0 | refused | refused |
+
+Both trials are of the small copies, which are what the box judges. The first one called eight of the twelve *good*, and five of those are not followed.
 
 With the old ones that are *good* and have a film (busy 98.1, letters 100, a QR code 100, a square of random cells 100), seven pictures called *good* are all followed. Of those that are followed, one is only called *weak*: the word in the middle, 94.3.
 

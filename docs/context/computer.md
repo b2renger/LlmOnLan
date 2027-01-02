@@ -201,7 +201,8 @@
   them armed NO tool changes or runs a graph (reading stays open); what only a person chooses (a Fetch address, an Open data
   link, an Agent's hosts, its folder of documents and its mark of LOL Chat's notes, a USB board, Listen, a Home box's devices, a Home command's device/action/data) is dropped from a model's settings and reported as left for a person.
   Since 2026-12-31 a setting the box does not have is not kept either: the answer names those it has (`not_settings`, `settings_of_this_box`), and `list_box_types` names them before.
-  Since 2026-12-30 (released in v0.2.33) a picture, a sound, a video or a file in a box or in its value is told to a model by its kind and size, never sent as text (however small, since v0.2.39), a text over 20,000
+  Since 2026-12-30 (released in v0.2.33) a setting that IS a picture, a sound, a video or a file (a `data:` address from its first character) is told to a model by its kind and size, in place of its bytes; since v0.2.39 however small it is, and in a box's value too.
+  Base64 in the middle of a text (a page with `<img src="data:…">`, a sketch with a picture as a constant, base64 without its `data:`) goes out with that text, as in v0.2.38: a placeholder there would destroy the picture when the model writes the code back. A text over 20,000
   characters is cut with its length, and `run_graph` says how the run ended in the run bar's own words (`ended`), or at 270 s that the graph still runs, to be read later with `read_graph`.
   **A published graph is a tool of its own** (since 2026-12-29, released in v0.2.33; COMPUTER_BACKEND_PLAN step 2): *Publish* in the run bar opens a
   panel (`computer/published.mjs`, the run itself in `computer/run-copy.mjs`, rules in `graph/publish.mjs`) with a name, a sentence for the model, the Text boxes a chat fills in and the

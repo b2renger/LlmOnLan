@@ -201,5 +201,12 @@ export default (test) => {
       say();
       await until(() => b.offered() === 'hands,body,face,objects,tags,picture', 'offered');
     }, { missing: () => known.then(() => 0) });
+    // A version whose list of files is without theirs never offers them.
+    let asked = 0;
+    await withBox({ job: 'hands', mirror: true }, async (b) => {
+      await until(() => asked >= 2, 'both were asked for');
+      await sleep(20);
+      assert.equal(b.offered(), 'hands,body,face,objects');
+    }, { missing: (names) => (names.includes('opencv') ? (asked++, null) : 0) });
   });
 };

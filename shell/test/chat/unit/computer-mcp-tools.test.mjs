@@ -114,7 +114,17 @@ export default (test) => {
     assert.deepEqual([kept.dataUrl === photo, kept.pages[0].text === book, kept.name], [true, true, 'other.jpg']);
   }));
 
-  test('a picture, a sound, a video or a file never goes to the model, however small, in a box or in its value; the words written back change nothing', () => withGraph(async (tool, now) => {
+  test('a Watch box shows a model what its job uses: no size of a tag nor picture to follow where it looks for hands, and nothing is said of them when it writes the settings back', () => withGraph(async (tool, now) => {
+    const box = now().doc.parts[1], both = { mirror: true, mm: 50, dataUrl: 'data:image/png;base64,AAAA' }; box.type = 'watch';
+    const shown = async (/** @type {any} */ s) => { now().doc.parts[1].settings = s; return JSON.parse((await tool('read_graph')).text).boxes[1].settings; };
+    const hands = await shown({ job: 'hands', ...both, dataUrl: '' });
+    assert.deepEqual([hands, await shown({ job: 'tags', ...both }), await shown({ job: 'picture', ...both })],
+      [{ job: 'hands', mirror: true }, { job: 'tags', mirror: true, mm: 50 }, { job: 'picture', mirror: true, dataUrl: '(a picture, 1 KB: it stays in the box)' }]);
+    await shown({ job: 'hands', ...both });
+    assert.deepEqual(JSON.parse((await tool('set_box', { id: 'b', settings: { ...hands, mirror: false } })).text), { id: 'b', settings: { job: 'hands', mirror: false } });
+  }));
+
+  test('a setting or a value that is a picture, a sound, a video or a file is told by its kind and size, however small; the words written back change nothing', () => withGraph(async (tool, now) => {
     const B = 'QUJD'.repeat(20), small = { a: `data:image/png;base64,${B}`, b: `data:audio/wav;base64,${B}`, c: `data:video/mp4;base64,${B}`, d: `data:application/pdf;base64,${B}`, e: `data:image/svg+xml,<svg>${B}</svg>` };
     const [, box] = now().doc.parts; box.settings = { ...small, list: [small], note: 'data: is a word' }; box.value = { kind: 'list', data: [{ kind: 'image', data: { dataUrl: small.a, name: 'x' } }] };
     now().doc.parts[2].value = { kind: 'text', data: small.b };
@@ -125,6 +135,9 @@ export default (test) => {
     await tool('set_box', { id: 'b', settings: { ...told, note: 'new' } });
     const kept = now().doc.parts[1].settings;
     assert.deepEqual([kept.a, kept.c, kept.list[0].d, kept.note], [small.a, small.c, small.d, 'new']);
+    // In the middle of a text it stays, and goes out: cut there, a page that the model writes back would lose its picture.
+    const page = `<p>One</p><img src="${small.a}">`; kept.note = page;
+    assert.equal(JSON.parse((await tool('read_graph')).text).boxes[1].settings.note, page);
   }));
 
   test('run_graph answers before Open WebUI stops listening (300 s), and says the graph goes on', () => withGraph(async (tool) => {
