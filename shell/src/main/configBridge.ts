@@ -69,6 +69,9 @@ export const EMBEDDING_CONTRACTS: Record<string, EmbeddingContract> = {
     'embeddinggemma-2/768/v1': { model: 'embeddinggemma-2', dims: 768, queryPrefix: 'task: search result | query: ', docPrefix: 'title: none | text: ' },
 };
 export interface FarmEmbed { url: string; key: string; contract: string }
+/** Can Open WebUI load its own MiniLM here? Not on an Intel Mac: the last PyTorch made for one is 2.2.2, Open WebUI's transformers 5
+ * asks for 2.4, and the import ends Open WebUI's start ("name 'nn' is not defined"), not only the document's. */
+export const miniLmRuns = (platform: string = process.platform, arch: string = process.arch): boolean => !(platform === 'darwin' && arch === 'x64');
 export const EMBEDDING_MARKER = 'lol-embedding.json';
 // Port 0: nothing can listen there, so the request fails at once on this computer and no text leaves it. Never left
 // unset: Open WebUI's RAG_OPENAI_API_BASE_URL falls back to the CHAT address, which would send the text to the farm.
@@ -324,7 +327,7 @@ export function toolServerConnections(computer: { url: string; token: string; co
     return list.length ? JSON.stringify(list) : undefined;
 }
 
-export function buildSidecarEnv(input: SidecarEnvInput): Record<string, string> {
+export function buildSidecarEnv(input: SidecarEnvInput, miniLm = miniLmRuns()): Record<string, string> {
     // Adaptive retrieval mode: whole-document injection on farms with room for it,
     // classic top-k retrieval on small-context farms (16k default fleets). An old
     // farm that doesn't advertise backend.contextPerSlot keeps the historic
@@ -505,18 +508,19 @@ export function buildSidecarEnv(input: SidecarEnvInput): Record<string, string> 
     // the etag timeout below then keeps a dead internet from stalling those
     // metadata checks for more than a moment (downloads are unaffected).
     const contract = embeddingContract(input.dataDir, input.embed);
-    if (hfModelsCached(input.dataDir, undefined, undefined, !contract)) env.HF_HUB_OFFLINE = '1';
+    if (hfModelsCached(input.dataDir, undefined, undefined, !contract && miniLm)) env.HF_HUB_OFFLINE = '1';
     else env.HF_HUB_ETAG_TIMEOUT = '2';
 
     // Document search on the farm (see EMBEDDING_CONTRACTS): Open WebUI's OpenAI-style embedding engine at the farm's
     // service, with the contract's model and prefixes (OWUI 0.11.4 prepends them to the text: no field name is set).
     // Batches of 32 pieces, two at a time per upload; one file's indexing gives up after 300 s. With the openai
     // engine Open WebUI never loads MiniLM. The env changes only with the farm's service or the folder's marker.
-    if (contract) {
-        const c = EMBEDDING_CONTRACTS[contract];   // undefined: a contract a newer client wrote; still never MiniLM
-        const here = farmContract(input.embed) === contract;
+    // Where MiniLM cannot load at all (miniLmRuns), a folder without a contract gets the engine that points nowhere.
+    if (contract || !miniLm) {
+        const c = EMBEDDING_CONTRACTS[contract ?? ''];   // undefined: a contract a newer client wrote; still never MiniLM
+        const here = !!contract && farmContract(input.embed) === contract;
         env.RAG_EMBEDDING_ENGINE = 'openai';
-        env.RAG_EMBEDDING_MODEL = c ? c.model : contract;
+        env.RAG_EMBEDDING_MODEL = c ? c.model : contract ?? 'none';
         env.RAG_OPENAI_API_BASE_URL = here ? `${input.embed!.url.replace(/\/+$/, '')}/v1` : NO_EMBEDDING_URL;
         env.RAG_OPENAI_API_KEY = here ? input.embed!.key : 'sk-lol-none';
         if (c) { env.RAG_EMBEDDING_QUERY_PREFIX = c.queryPrefix; env.RAG_EMBEDDING_CONTENT_PREFIX = c.docPrefix; }
