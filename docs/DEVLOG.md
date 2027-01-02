@@ -9,6 +9,15 @@ commit so the history records that a feature was tested + documented before it w
 
 ---
 
+## 2027-01-02 (05:45), by night: **Get started pressed on a real card: General and Code serve; and a good file is no longer deleted after one bad reading** (for farm-v0.0.75)
+
+- **Pressed for real** through `lol up` and the panel's own requests, on a farm with no Strata, the big card held to 16 GB (an RTX 4080 SUPER with 64 GB, as the farm is told), the files of this computer and no way to the internet:
+  - **General** (Mistral 5 Nano): nobody connected, so it switched by itself, 157 s after the press. A sum right, then ten sentences in French, 468 tokens in 6.2 s. 12.7 GB of the card at the most.
+  - **Code** (Muse Glimmer): somebody connected, so it waited at *Ready*, then *Switch now*: 59 s in all. The sum right, 258 tokens in 6.4 s. 12.8 GB at the most.
+- **The first try, at 05:30, had failed:** *NemoChonk-Nano-95B-A7B-Preview-GSQ-RCO-IQ3_XXS.gguf is not the file the Hub lists (its checksum differs). It was deleted*. The file was good: eight more readings by the farm's way were right, two other programs' too, and the Hub lists the same sum. **Why one reading was wrong is not known.** Windows logged no error, and this computer's memory has no error correction.
+- **What it cost was ours:** one bad reading deleted a good file of 37 GB, hours of download for a school. The farm now **reads it a second time before it calls it wrong**, and the panel says so. Wrong twice: deleted, as before. Basalt's packs go the same way (`basaltSetup.js` `ensurePack`).
+- **Tests:** the new one is red on the code of before.
+
 ## 2027-01-02 (04:18), by night: **The *Watch* box read by a fresh eye: twelve corrections** (branch `teach-tags`, for v0.2.39; its two new jobs, a printed tag and a picture to follow, are still offered to nobody)
 - **A graph's file lost the picture to follow and the size of the tags:** a file keeps only the settings a box names, and these two were not named. They are now, and only a person changes them: an agent over MCP can't.
 - **A setting or a value that is a picture, a sound, a video or a file is told to a model by its kind and size,** however small. Before, a box's settings already did so over 2,000 characters; a picture inside a box's *value* gave its first 1,500. Not changed: base64 in the middle of a text
@@ -35,7 +44,7 @@ commit so the history records that a feature was tested + documented before it w
 - **The Farm app's first screen is unchanged:** Code alone with Strata, a computer of 32 GB, doesn't make it install only the small model.
 - **Going back to farm-v0.0.74:** its own code reads `start: general, strata` (run). Nano or Glimmer chosen in Strata is still refused: *Remove Strata* first, as before.
 - **Tests:** the new ones red on the code of before. On `27c7761c`: the whole farm suite, 409 passed and 5 skipped; the Farm app's three; the three starts through a real `lol up` with stand-ins, 76 checks (`strata-models.mjs`, 62 before). The panel looked at, wide and narrow; it has one theme, dark.
-- **Not tried:** the two buttons on a real card; a real small card with General or Code; a card with document search beside them; LOL Vibe's agent with Glimmer on Strata.
+- **Not tried:** the two buttons on a real card (done since: the entry of the press); a real small card with General or Code; a card with document search beside them; LOL Vibe's agent with Glimmer on Strata.
 
 ## 2027-01-02 (03:41), by night: The film that was once never checked (k60): 120 rounds of 120 on GitHub's Macs
 
