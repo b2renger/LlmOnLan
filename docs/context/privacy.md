@@ -91,15 +91,15 @@
 - LOL Motion: when a person presses the button that corrects the shots of their film, the picture they marked, the words they wrote, the moment and the place of the mark, and the shot's sentence go to the farm's model. The words then stay with the shot, in the film's history, so they go with a Push. For a shot made by ComfyQ, the farm's model writes them again in English, and the ComfyQ machine gets that. The picture stays in the film's folder until the shot is corrected, and the agent's copy of it stays in LlmOnLan's data folder on this computer for 30 days. — the owner's yes
   2026-12-31 12:23 (FILM_CRAFT_PLAN step 1), these words 2026-12-31 17:48 (since v0.2.38).
 - When you give a film a Blender file or a 3D model of yours, LlmOnLan draws the shot from a copy of it on this computer. The names of the things, groups and cameras in it, their sizes, what moves and when, how many lamps there are, whether there is a sky, and small pictures of the shot go to the farm's model. The file itself does not leave this computer. The film keeps its copy of your file, and the list of the names in it, on this computer until you delete them. Neither goes with a Push; the names a shot uses do, in that shot's program. LlmOnLan also remembers the file's name, but not where it is. — the owner's yes
-  2026-12-31 14:40 (MOTION_APPS_PLAN step 3, way A) and 17:48 (MOTION_IDEAS_PLAN step 2), its first three sentences 2027-01-01 17:16, in place of two lines, the others 2026-12-31 17:48 (a Blender file since v0.2.38, a 3D model since v0.2.39; **not released yet**).
+  2026-12-31 14:40 (MOTION_APPS_PLAN step 3, way A) and 17:48 (MOTION_IDEAS_PLAN step 2), its first three sentences 2027-01-01 17:16, in place of two lines, the others 2026-12-31 17:48 (a Blender file since v0.2.38, a 3D model since v0.2.39).
 - When you give a film a table, LlmOnLan keeps it in its data folder on this computer and draws the charts here. The names of its columns, the kind of each and the number of rows go to the farm's model, which chooses the chart. The rows do not. If you share the film on the network, whoever opens it receives the figures its charts show. — the owner's yes
-  2026-12-31 17:48 (MOTION_IDEAS_PLAN steps 3 and 4; since v0.2.39; **not released yet**).
+  2026-12-31 17:48 (MOTION_IDEAS_PLAN steps 3 and 4; since v0.2.39).
 - When you give LOL Vibe or LOL Computer a folder of documents, its Word, PowerPoint, Excel and PDF files go to the farm, which turns them into text and keeps nothing. The text stays in LlmOnLan's data folder on this computer until you forget the folder. The names of the files and of the folders inside yours, and the passages the model reads, go to the farm's model. — the owner's yes
-  2027-01-01 (21:41) (EXPLORE_DOCUMENTS_PLAN steps 1 and 2; **not released yet**).
+  2027-01-01 (21:41) (EXPLORE_DOCUMENTS_PLAN steps 1 and 2; since v0.2.39).
 - When a box of LOL Computer looks in your folder, its answer can say what your documents say. Whoever can run that graph can get that answer: a person who opens its page on your network, a chat, or a program you connected. A web host you listed on the box can get it too. — the owner's yes
-  2027-01-01 (21:59) (EXPLORE_DOCUMENTS_PLAN step 2; **not released yet**).
+  2027-01-01 (21:59) (EXPLORE_DOCUMENTS_PLAN step 2; since v0.2.39).
 - When you switch on LOL Chat's notes and workspace in Documents, the agent of LOL Vibe or LOL Computer can read them. What it reads goes to the farm's model. It changes nothing in them. — the owner's yes
-  2027-01-01 (21:59) (EXPLORE_DOCUMENTS_PLAN step 4; **not released yet**).
+  2027-01-01 (21:59) (EXPLORE_DOCUMENTS_PLAN step 4; since v0.2.39).
 - With "Let the agent run its code" on (LOL Vibe, off by default, per project), a program the agent writes runs on the person's computer, in a closed window: it gets a copy of the project's text files, no network and nothing else of the disk; what it prints goes to the farm's model with the conversation. — the owner's yes
   2026-12-31 12:23 (VIBE_RUN_PLAN; since v0.2.37).
 - The names, folders, sizes and dates of the files of a project go to the farm's model when LOL Vibe's or LOL Motion's agent lists them. The farm keeps nothing. — the owner's yes
@@ -107,9 +107,9 @@
 - LOL Vibe's and LOL Motion's agent tells the farm's model where the project's folder is on this computer. That path can have the name of your account in it. The farm keeps nothing. — the owner's yes
   2027-01-01 (21:41). It has always been so; this page did not say it until then.
 - With "Let the agent run commands" on (LOL Vibe, off by default, per project), the agent can ask to run a command on the person's computer. Nothing runs before the person says yes to that command. LlmOnLan keeps a command from changing files outside the project's folder and the temporary folders (on Windows, a file outside that also has a name in the project can still be changed), but it can read any file the person's account can read, and it can use the internet: a command that is allowed can send files anywhere. What it prints goes to the farm's model with the conversation; the farm keeps nothing, and the agent's copy stays in LlmOnLan's data folder on this computer for 30 days. The list of the commands stays on this computer. A command can also ask a program that is already open (Blender with its add-on, Docker, Open WebUI, LlmOnLan's own Computer), and what that program does is not kept inside the project. The files of a USB stick may not be protected either. — the owner's yes
-  2026-12-31 15:53, its last two sentences 2027-01-01 17:16 (AGENT_COMMANDS_PLAN step 2; since v0.2.39, on Windows; **not released yet**).
+  2026-12-31 15:53, its last two sentences 2027-01-01 17:16 (AGENT_COMMANDS_PLAN step 2; since v0.2.39, on Windows).
 - When you press **Ask** in the Docs, your question and the text of LlmOnLan's tutorials go to the farm's model, which finds the right one. The farm keeps nothing, and LlmOnLan does not keep the question. The search box of the Docs stays on this computer. — the owner's yes
-  2027-01-01 17:16 (COMPUTER_USE_PLAN §1, step 3; since v0.2.39; **not released yet**).
+  2027-01-01 17:16 (COMPUTER_USE_PLAN §1, step 3; since v0.2.39).
 - What you changed by hand in a project of LOL Vibe or LOL Motion is recorded in its history when you send the next message, so it goes with a Push. The long answers that the agent gets from its tools are kept whole on this computer until LlmOnLan closes. — the owner's yes
   2026-12-31 17:48 (since v0.2.38).
 - A Watch box opens the camera only after a person presses Start on it. The pictures are analysed on this computer and are neither sent nor kept; only what is found (points, boxes, numbers) goes into the graph. What is found, never a picture, goes to the farm's model only if you wire the box into one that asks it, such as an Instruction: every ten seconds at most. — the owner's yes 2026-12-31 12:23 (COMPUTER_SENSES_PLAN), the last sentence 2026-12-31 17:48 (since v0.2.38).
@@ -153,7 +153,7 @@
 - When a shot of a film is made by ComfyQ, its sentence, its choices, the pictures of the film it starts from and the name LlmOnLan go to a ComfyQ machine of this network, once you book it (since v0.2.37), or the agent you asked does (since v0.2.38). While the job waits or runs, the start of what ComfyQ is told shows on its queue and to this network. — the owner's yes
   2026-12-30 16:19 (LOL_MOTION_PLAN, question 8), the dates and the last sentence 2026-12-31 17:48.
 - When a shot of a film is made by a ComfyQ card, the words, the colours, the pictures and the table you give it, and the name LlmOnLan, go to a ComfyQ machine of this network once you press Book. That machine keeps them with the result until its operator clears them, and the start of the title shows on its queue and to this network. Do not send the names or marks of pupils. — the owner's yes
-  2026-12-31 17:48 (MOTION_IDEAS_PLAN step 5; since v0.2.39; **not released yet**).
+  2026-12-31 17:48 (MOTION_IDEAS_PLAN step 5; since v0.2.39).
 - **The farm's Basalt engine** (the owner's yes, 2026-12-16 13:56: *"I think the cached behind the farm is fair enough
   from our standpoint"*; [BASALT_2026-12-16](../research/BASALT_2026-12-16.md)).
   - **What it keeps:** Basalt's server holds each model's last 100 requests (the conversation as sent, the thinking,

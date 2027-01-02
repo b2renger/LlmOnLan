@@ -275,7 +275,7 @@
       so another model of the same Ollama keeps its settings (`litellm.js` `noThinkSampling`, the values in `capacity/basalt.json` `noThink`). LiteLLM's
       `ollama_chat` drops `presence_penalty`: that route carries `allowed_openai_params`. Not for Gemma 4 (measured: few slips
       either way), nor a request that thinks, which keeps the model's own temperature and, on Basalt, the 1.5.
-    - **A forced JSON form goes to Muse Glimmer in words** (since the release after farm-v0.0.74). Held by `response_format`, Basalt before v0.11.0 holds
+    - **A forced JSON form goes to Muse Glimmer in words** (since farm-v0.0.75). Held by `response_format`, Basalt before v0.11.0 holds
       Glimmer's reply from its first token: no thought, and valid JSON filled at random (RESULTS 2027-01-01; its makers' own test of the same fault:
       [#3537](https://github.com/jesdga95/basalt/pull/3537), 0 of 12 before, 12 of 12 after). The gate takes the form off and writes the schema in the system
       message (`seats.js` `formToWords`), for every program that asks. Which model and up to which Basalt: `formsInWords` in `capacity/basalt.json`, so it
@@ -300,7 +300,7 @@
       came with it, and refuses while Strata serves. **That download and Strata keep out of each other's way:** `strataState.replacing` is on while one replaces a part of it (`behind`), until its engines are in place (`ready`) and not for the hours of a model's files; and then *Serve with Strata*, *Start* and another model are refused before the engine that serves is stopped; a download that would replace it is refused while a switch runs;
       `setup` asks `serving()` again just before it replaces anything, and puts the old program aside in one move (`app.old`, waited for up to 15 s: Strata's own programs hold their files for a moment after a stop) before it deletes it. The new one is waited for the same way, and if it never comes free the one before goes back. Done on a real folder of farm-v0.0.74, 2027-01-02 (RESULTS). *Remove Strata* asks again, once Strata is stopped, whether a download has begun. An update cut short (this launcher, the engine of before: `halfWay`) gives the chosen model its *Download* back.
     - **Nano refuses a question with a penalty** (400, `nemochonk_kind.refuse`): `LIBRARY` `drops` names the three, and LiteLLM leaves them out (`additional_drop_params`). Open WebUI sends one only when a person sets it in a chat's controls; no client of ours does.
-    - **No conversation on the disk** (since the release after farm-v0.0.74). From 0.2.47 on, Strata gives its engine a folder (`conversation-spill`) for the conversations its
+    - **No conversation on the disk** (since farm-v0.0.75). From 0.2.47 on, Strata gives its engine a folder (`conversation-spill`) for the conversations its
       memory no longer holds. `launchArgs` adds `--set session-min-free-mib=` a petabyte (`NO_DISK_MIB`), which no disk has free, so the engine writes none and says so; its own switch for
       this was dropped by `--set` until 0.2.48, and with 0.2.49 it makes the engine say nothing. `start` reads what the engine has just added to its log (`diskTier`, `newLog`) and **stops it unless it says `no SSD tier`**. Proved on
       the real one, 2027-01-01 (RESULTS), with Qwen4; how to move the pin: STRATA_ENGINE_PLAN ▸ *Moving its pin*. **The two other engines have each their own way to the disk, and their own switch:** Nano's puts a long conversation of one person in a

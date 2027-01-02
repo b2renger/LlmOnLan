@@ -1,0 +1,69 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Client v0.2.39 and farm v0.0.75 are out</title>
+<link rel="stylesheet" href="../sessions/report.css">
+<style>.lead { font-size: 1.12rem; } td { vertical-align: top; } .num { text-align: right; white-space: nowrap; }</style>
+</head>
+<body>
+<header>
+<p class="when">Task report · 2027-01-02 · 13:19 · <a href="index.html">all the reports</a></p>
+<h1>Client v0.2.39 and farm v0.0.75 are out</h1>
+<p class="lead">Everything you asked for that was ready and tested is in them. Your Mac offers the client by itself; your farms stay as they are until somebody updates them. Below: what to try first, what is not in it, and how it was checked.</p>
+</header>
+<main>
+<h2>On your Mac, to begin with</h2>
+<p>Open LlmOnLan: it fetches v0.2.39 by itself. Or press <i>Preferences</i> ▸ <i>About &amp; updates</i> ▸ <b>Check for app updates</b>, then <b>Restart &amp; install update</b>. The farm is the one you use by VPN. Each line is one tutorial of the <b>Docs</b> tab, and you can stop after any of them.</p>
+<table>
+<thead><tr><th>Tutorial</th><th>Time</th><th>What only you can tell me</th></tr></thead>
+<tbody>
+<tr><td><b>69.</b> Start from a ready-made film, then <b>68</b>, your school’s colours. No farm needed.</td><td>15 min</td><td>Which of the six films would you really use? Is it still your school’s look?</td></tr>
+<tr><td><b>66.</b> A chart from your own table, copied from your spreadsheet.</td><td>10 min</td><td>Would you show that chart to a class?</td></tr>
+<tr><td><b>75.</b> A folder of your documents, in LOL Vibe.</td><td>30 min</td><td>It has never met a real teacher’s folder, nor a Mac. Is each answer right, and the document named?</td></tr>
+<tr><td><b>70.</b> What the agent remembers, and how to make room.</td><td>10 min</td><td>Is the summary what you would have kept?</td></tr>
+<tr><td><b>71.</b> A scene in your hands, with the Quest 3.</td><td>15 min</td><td>Nobody has worn the headset yet. Does the pinch take the piece you wanted? Is it beautiful?</td></tr>
+</tbody>
+</table>
+<p>The steps of each, one by one, are in <a href="../HUMAN_TESTS.md">HUMAN_TESTS</a>, under T18.</p>
+
+<h2>On your farms</h2>
+<ul>
+<li><b>Nothing was updated by me.</b> Your Sparks run v0.0.73 and serve as before. The new client was tried on spark-59f9 just before publishing: chats, a PDF, the agent, a graph, a forced quit and a repair, all good.</li>
+<li><b>Until a farm is updated,</b> it reads the tables of your documents the old way. So for tutorial 75, ask about sentences rather than figures in a table.</li>
+<li><b>What the new farm adds:</b> Strata with Mistral 5 Nano or Muse Glimmer, room left on the card for Blender or Unreal, and the tables of Word, Excel, PowerPoint and PDF files read as rows.</li>
+<li><b>AN-VR-05, your 4080, gains the most.</b> Keep Qwen4, and set the room for other programs in the panel. That figure has never been measured on a real 4080: it is the first thing to tell me.</li>
+<li><b>If you go back to farm v0.0.74:</b> press <i>Remove Strata</i> first.</li>
+</ul>
+
+<h2>What is not in it</h2>
+<table>
+<thead><tr><th>What</th><th>Why, and when</th></tr></thead>
+<tbody>
+<tr><td>Following a printed tag or your own poster</td><td>Ready. It needs your yes to publish OpenCV’s file and to one sentence of the privacy page. There was no answer by noon, so it waits for the next version.</td></tr>
+<tr><td>LOL Chat on a farm that gives little room per person</td><td>Ready. The same: next version, with your yes.</td></tr>
+<tr><td>The agent’s commands on a Mac</td><td>Windows only until a Mac has tried them. On your Mac the switch says so.</td></tr>
+<tr><td>Scheduled automations in LOL Chat</td><td>They end in an error, as in v0.2.38. The cause is ours; the correction comes with the next build of the chat engine.</td></tr>
+<tr><td>Gemma 4 with Ollama on a small card</td><td>Slow when its context is left on <i>automatic</i>. Corrected and measured, for the next farm. Until then, set the context by hand in the panel.</td></tr>
+<tr><td>A graph just opened in LOL Computer</td><td>For a few thousandths of a second, a change can go to the wrong graph. Found this morning by a test; nobody reported it, and v0.2.38 has it too. I correct it for the next client.</td></tr>
+</tbody>
+</table>
+
+<h2>How it was checked</h2>
+<table>
+<thead><tr><th>On the exact code that went out</th><th>Result</th></tr></thead>
+<tbody>
+<tr><td>GitHub’s Mac</td><td>2,766 small tests and 555 scenarios of the real app: none red.</td></tr>
+<tr><td>This computer, the client</td><td>2,819 small tests and 555 scenarios: none red, none left out.</td></tr>
+<tr><td>This computer, the farm</td><td>415 tests: none red, none left out.</td></tr>
+<tr><td>The packed app, on the new farm and on your Spark’s older one</td><td>It opened, chatted, read a PDF, ran the agent and a graph, and came back whole after being cut off. It also opened a data folder of v0.2.38 as it was.</td></tr>
+<tr><td>Strata, for real on the card</td><td>Mistral 5 Nano and Muse Glimmer, pressed in <i>Get started</i>: each serves (128 and 57 seconds, the files already there), then counts and writes in French. Qwen4 on a card held to 12 GB answers, reads a picture, uses a tool, writes 115 to 131 tokens a second for one person and takes 9.0 GB. If four people ask at the same moment, the last one waits up to 6.6 seconds for the first word.</td></tr>
+<tr><td>The files on GitHub</td><td>All 37 files of the client and all 10 of the farm are there. I downloaded the installers again: each is the file its list describes, and the Windows one holds the tested app, file by file.</td></tr>
+</tbody>
+</table>
+<p>Three scenarios were red once this morning. For two, the fault was in the test. For the third, it was most likely the program that presses the buttons for us: I could show it here, not on the Mac itself, where the corrected one then passed 120 times of 120. The app did not change after them.</p>
+<p><b>Not checked, and only people or other machines can:</b> a person’s Mac, a headset, a job of a real ComfyQ card, an exported app on a second computer, and Strata on a real card of 8 to 16 GB.</p>
+</main>
+</body>
+</html>

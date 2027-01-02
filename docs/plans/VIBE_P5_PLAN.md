@@ -1,6 +1,6 @@
 # p5.js given to a LOL Vibe project, and its page checked
 
-Status: approved by the owner, 2027-01-01 (21:59), both steps. **Both are built** (2027-01-01 and 02, for v0.2.39).
+Status: approved by the owner, 2027-01-01 (21:59), both steps. **Both are built** (2027-01-01 and 02, released in v0.2.39).
 
 ## Why
 

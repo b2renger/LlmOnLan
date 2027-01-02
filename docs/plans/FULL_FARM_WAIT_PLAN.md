@@ -1,6 +1,6 @@
 # FULL_FARM_WAIT_PLAN: a program that is not ours waits for a seat
 
-**Status: A built 2027-01-01, for farm-v0.0.75** (the owner's words on Cline's page, 2027-01-01 21:41: *"We need to improve that"*, read by the main session as
+**Status: A built 2027-01-01, released in farm-v0.0.75** (the owner's words on Cline's page, 2027-01-01 21:41: *"We need to improve that"*, read by the main session as
 the yes to A). **B proposed, 2027-01-01, waiting on the owner.** From the trial of [Cline](../research/CLINE_2027-01-01.md).
 
 **Before.** On a full farm the gate (`farm/src/seats.js`) answers 429 at once, with a true `Retry-After`: the seconds until the soonest quiet seat
