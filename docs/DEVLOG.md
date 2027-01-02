@@ -9,13 +9,19 @@ commit so the history records that a feature was tested + documented before it w
 
 ---
 
+## 2027-01-02 (11:15), by day: A second red on GitHub's Mac, and its cause: the harness pressed a button that was still sliding
+- **The whole run of the corrected candidate** (`ae663eb7`, run 53279268748): 2,766 units passed, and one scenario of 554 red: `k76`, a p5 page in LOL Vibe, at its very beginning. It typed a project's name, pressed *Create*, and no project came. The five runs before had passed it. The graph's switch of the entry before is green there, and passed 120 times of 120 on GitHub's Macs (run 53279282381).
+- **The cause is the harness's.** When the panel opens, LOL Vibe's surface slides for 160 ms; *Create* goes 204 points to the left and 229 up. The harness presses where a button *stays*: it looks twice, 25 ms apart. A Mac of GitHub's draws about four pictures a second, so in the middle of the slide the button looks still, and the press lands beside it. Shown here with the same slide drawn every 60 ms: red at the same line with the same words, one time of two; every 120 ms, red both times, at the next press.
+- **Corrected in the harness only** (`h.input.point`, which every real press goes through): no press while a slide carries the thing to press. At 60, 120 and 235 ms a picture: green 9 times of 9.
+- **For a person** the panel is still after a sixth of a second. Nothing of the product changes: `shell/src` and `shell/renderer` are those of `704cb892`.
+- **Not checked yet when this was written:** the whole harness here and on the Mac with this step, which all its presses go through.
+
 ## 2027-01-02 (10:35), by day: One scenario red on the release's candidate, and its cause: the test's
 - **The candidate at 10:00** (`8bd34321`, the code of `704cb892`): lint 0, 2,774 client units and 415 farm checks passed here, none skipped. On GitHub's Mac (run 53275216796) 2,766 units passed and one scenario of 554 was red: `k8-input-a-graph-switch-builds-fresh-boxes`, *graph B shows its box*. Four hours before, the same code had passed it there.
 - **The cause is the test's.** It wrote the boxes of an OPEN graph straight into the database. The canvas saves a moved view 150 ms after the move, into the graph open at that moment; when that fell on B, open and still empty, the empty B was written over the test's box at the next switch. With a pause of 120 or 250 ms put there, red here with the same words; with 0 or 900 ms, green. **Asked 120 times unchanged on GitHub's Macs (run 53278799847): 109 green, 11 red, all with those words.**
 - **Nothing in the product writes a graph that way.** Every caller of `putGraph` read: the library and the lessons write a new graph, or one that is not open; an open lesson started again goes through the session.
 - **Corrected in the test only:** the words go in through the session, each graph while it is open, and the test waits for the end of the open. Green at every pause and 20 times of 20 here; still red when the product's own correction (`resetBoxes`, critic R1, B8) is taken out.
 - **Found beside it, in the product, and not corrected today:** the graph counts as open a few milliseconds before its boxes are drawn ([plans](plans/README.md), section 2). It did not cause this red, and the product's code stays the one that every check has read.
-- **Not checked yet when this was written:** the corrected test, 120 times on GitHub's Macs, and the whole Mac run again.
 
 ## 2027-01-02 (06:31), by night: Session 53's last checks, and the farm's automatic context
 - **The class rehearsal** on `main` (`dd25e3bb`, two clients, two farms, three minutes, `rehearsal-2027-01-020530-2c.json`): 0 farm moves, no *keeps exiting*, nothing heard from outside, ready after 30.5 and 45.6 s, first answers after 31.8 and 34.8 s (the day before: 29.8 and 44.3, 30.9 and 33.7).

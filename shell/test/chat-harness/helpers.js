@@ -1041,10 +1041,14 @@ function createHelpers(ctx) {
                     };
                     // Where it stays, not where it passes: the press before this one may still move it (a button 175 px away, 4 runs of 6: 2026-12-31).
                     let r = look();
-                    for (let i = 0; i < 20; i += 1) {
+                    // And never while a slide carries it: a slow machine draws a few pictures a second, and between two of them what
+                    // slides looks still (a project never made, its button pressed beside: k76, on GitHub's Mac, 2027-01-02).
+                    const slides = () => document.getAnimations().some((a) => /^(grid-|width|height|transform|left|top)/.test(/** @type {any} */ (a).transitionProperty || '')
+                        && a.playState !== 'finished' && /** @type {any} */ (a.effect).target.contains(document.querySelector(sel)));
+                    for (let i = 0, sliding = slides(); i < (sliding ? 200 : 20); i += 1) {
                         await new Promise((done) => setTimeout(done, 25));
                         const n = look(); const still = n.left === r.left && n.top === r.top && n.width === r.width && n.height === r.height;
-                        r = n; if (still) break;
+                        sliding = slides(); r = n; if (still && !sliding) break;
                     }
                     return at ? { x: r.left + at.x, y: r.top + at.y } : { x: r.left + r.width / 2, y: r.top + r.height / 2 };
                 }, target, o.at || null);
