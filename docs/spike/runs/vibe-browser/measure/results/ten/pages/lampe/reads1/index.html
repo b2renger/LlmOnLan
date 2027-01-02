@@ -1,0 +1,132 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Ma lampe de bureau</title>
+<style>
+  body { margin:0; font-family:system-ui,sans-serif; background:#1c1a17; color:#f0e9dd;
+         display:flex; flex-direction:column; align-items:center; min-height:100vh; }
+  h1 { font-weight:600; margin:24px 0 4px; }
+  .scene { width:min(560px,92vw); }
+  svg { width:100%; height:auto; display:block; }
+
+  /* parties cliquables */
+  .part { cursor:pointer; }
+  .part:hover { filter:brightness(1.18); }
+
+  /* allumée / éteinte : le halo et le cône de lumière ne s'affichent que si .on */
+  #halo, #cone { opacity:0; transition:opacity .35s; pointer-events:none; }
+  svg.on #halo { opacity:1; }
+  svg.on #cone { opacity:.3; } /* atténué : le CSS l'emporte sur l'attribut opacity du path */
+
+  /* abat-jour : la couleur vient de la classe posée sur le svg */
+  #shade path.dome { fill:#f3ead6; transition:fill .3s; }
+  #shade path.inner { fill:#fff8e6; transition:fill .3s; }
+  svg.ocre   #shade path.dome { fill:#d9a441; }
+  svg.ocre   #shade path.inner{ fill:#f0cd7f; }
+  svg.rose   #shade path.dome { fill:#d98b8b; }
+  svg.rose   #shade path.inner{ fill:#f2c3c3; }
+
+  .controls { display:flex; gap:12px; align-items:center; margin:18px 0; flex-wrap:wrap; justify-content:center; }
+  button, .swatch { border:2px solid #6b6257; background:#2a2620; color:#f0e9dd; border-radius:10px;
+         padding:10px 18px; font-size:1rem; cursor:pointer; }
+  button:hover, .swatch:hover { border-color:#c9b47a; }
+  .swatch { width:38px; height:38px; padding:0; border-radius:50%; }
+  .swatch.papier { background:#f3ead6; } .swatch.ocre { background:#d9a441; } .swatch.rose { background:#d98b8b; }
+  #info { min-height:3.2em; max-width:520px; text-align:center; font-size:1.05rem; line-height:1.5;
+          border-top:1px solid #4a443b; padding-top:14px; margin-top:6px; }
+  #info b { color:#e8c87c; }
+</style>
+</head>
+<body>
+
+<h1>Ma lampe de bureau</h1>
+
+<div class="scene">
+<svg id="lamp" viewBox="0 0 560 640" role="img" aria-label="Lampe de bureau dessinée">
+  <defs>
+    <radialGradient id="glow" cx="50%" cy="0%" r="100%">
+      <stop offset="0%" stop-color="#ffe9a8" stop-opacity=".85"/>
+      <stop offset="100%" stop-color="#ffe9a8" stop-opacity="0"/>
+    </radialGradient>
+  </defs>
+
+  <!-- halo + cône de lumière (sous la lampe, derrière) -->
+  <ellipse id="halo" cx="250" cy="330" rx="180" ry="140" fill="url(#glow)"/>
+  <path id="cone" d="M175,318 L95,600 L405,600 L325,318 Z" fill="#ffdf8e" opacity=".14"/>
+
+  <!-- PIED : béton -->
+  <g id="pied" class="part" tabindex="0" role="button">
+    <title>Le pied</title>
+    <ellipse cx="250" cy="600" rx="150" ry="34" fill="#8f8c86"/>            <!-- dessus du disque -->
+    <path d="M100,600 v22 a150,34 0 0 0 300,0 v-22 a150,34 0 0 1 -300,0z" fill="#6f6c66"/> <!-- tranche -->
+    <circle cx="180" cy="595" r="3" fill="#7b7871"/><circle cx="310" cy="602" r="4" fill="#7b7871"/> <!-- pores du béton -->
+    <circle cx="235" cy="608" r="2.5" fill="#9d9a93"/><circle cx="350" cy="592" r="3" fill="#9d9a93"/>
+  </g>
+
+  <!-- BRAS : laiton -->
+  <g id="bras" class="part" tabindex="0" role="button">
+    <title>Le bras</title>
+    <path d="M250,585 C250,470 235,400 250,300" fill="none" stroke="#b08d3f" stroke-width="16" stroke-linecap="round"/>
+    <path d="M246,585 C246,470 231,400 246,300" fill="none" stroke="#e2c069" stroke-width="5" stroke-linecap="round"/> <!-- reflet -->
+    <circle cx="250" cy="300" r="14" fill="#b08d3f"/>                        <!-- rotule -->
+    <circle cx="246" cy="296" r="5" fill="#e2c069"/>
+  </g>
+
+  <!-- ABAT-JOUR : papier -->
+  <g id="shade" class="part" tabindex="0" role="button">
+    <title>L'abat-jour</title>
+    <ellipse id="bulb" cx="250" cy="318" rx="26" ry="14" fill="#7a7263"/>
+    <path class="dome" d="M160,318 A90,90 0 0 1 340,318 Z" />               <!-- cloche -->
+    <path class="inner" d="M175,318 A75,20 0 0 0 325,318 A75,75 0 0 1 175,318 Z" opacity=".9"/> <!-- rebord -->
+    <path d="M250,228 v-16" stroke="#b08d3f" stroke-width="8" stroke-linecap="round"/> <!-- tige laiton vers le bras -->
+  </g>
+</svg>
+</div>
+
+<div class="controls">
+  <button id="toggle">💡 Allumer</button>
+  <span style="opacity:.7">Couleur de l'abat-jour :</span>
+  <button class="swatch papier" data-c="" aria-label="Papier blanc"></button>
+  <button class="swatch ocre"   data-c="ocre" aria-label="Ocre"></button>
+  <button class="swatch rose"   data-c="rose" aria-label="Rose"></button>
+</div>
+
+<p id="info">Clique sur le pied, le bras ou l'abat-jour pour en savoir plus.</p>
+
+<script>
+const lamp = document.getElementById('lamp');
+const info = document.getElementById('info');
+
+const parties = {
+  pied:  "<b>Le pied</b> — massif en <b>béton</b>, coulé dans un moule en bois. Sa poids stabilise la lampe d'une seule main.",
+  bras:  "<b>Le bras</b> — tube en <b>laiton</b> brossé, courbé à chaud. Il articulate par une rotule laiton et porte l'abat-jour.",
+  shade: "<b>L'abat-jour</b> — <b>papier</b> japonais plissé à la main ; il diffuse la lumière en douceur, sans éblouir."
+};
+
+// clic (et Entrée) sur une partie de la lampe
+for (const [id, texte] of Object.entries(parties)) {
+  const el = document.getElementById(id);
+  const show = () => info.innerHTML = texte;
+  el.addEventListener('click', show);
+  el.addEventListener('keydown', e => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); show(); } });
+}
+
+// allumer / éteindre
+const toggle = document.getElementById('toggle');
+toggle.addEventListener('click', () => {
+  const on = lamp.classList.toggle('on');
+  document.getElementById('bulb').setAttribute('fill', on ? '#ffe9a8' : '#7a7263');
+  toggle.textContent = on ? '🌙 Éteindre' : '💡 Allumer';
+});
+
+// couleur de l'abat-jour
+document.querySelectorAll('.swatch').forEach(s =>
+  s.addEventListener('click', () => {
+    lamp.classList.remove('ocre','rose');
+    if (s.dataset.c) lamp.classList.add(s.dataset.c);
+  }));
+</script>
+</body>
+</html>

@@ -1,0 +1,7 @@
+Ask the code these six questions, one by one, and correct what fails:
+- On a phone: does the page say its width for a phone (the viewport line, in its head)? Without it, everything is tiny.
+- After a choice (a colour, a size, a speed, a year): is it really the value chosen that the next act uses, also after the window has changed its size? A drawing whose size changes forgets its colour and its thickness.
+- At the end (won, lost, no time left, an empty list): are the figures on the screen the last ones, and does each button do what it says at that moment?
+- Without a keyboard, and without a mouse: is there a way to do each thing that was asked?
+- Does something that stays in its place (a menu, a button) cover a title or another button, when a list gets long or after a link of the menu?
+- Words on a colour: can they be read on the lightest one and on the darkest one?

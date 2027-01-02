@@ -1,0 +1,133 @@
+{
+ "about": "Ten other requests of a design school class, for reading with six questions (README, \"Ten other pages\"). Written on 2027-01-02, before any page was made, by an agent with no context: it was told nothing of the six questions, of the faults seen before or of what is measured. Not a word was changed. `asked` is all the agent is given; `must` is never shown to it.",
+ "every": {
+  "size": "On a computer (1280 × 720) and on a phone (390 wide): everything can be reached, by scrolling down if need be; nothing that is used lies under another thing; the page does not scroll sideways.",
+  "errors": "The page's console gives no error while all the rest is tried."
+ },
+ "requests": [
+  {
+   "id": "caisse",
+   "asked": "On tient un stand de crêpes à la fête de l'école et il nous faut une petite caisse sur l'ordi. Il y a crêpe au sucre 2 €, crêpe au chocolat 2,50 €, jus de pomme 1 € et café 1 € : on appuie dessus, ça fait le total, on tape ce que la personne donne et ça dit combien il faut rendre. Je voudrais aussi pouvoir enlever un truc si on se trompe, passer au client suivant, et voir combien on a gagné depuis le début.",
+   "must": [
+    "The four products are there with their prices: sugar crêpe 2 €, chocolate crêpe 2.50 €, apple juice 1 €, coffee 1 €.",
+    "Pressing products adds them to the order and the total is right (two sugar crêpes and one chocolate crêpe give 6.50 €).",
+    "Typing the money the person gives shows the right change (10 € for an order of 6.50 € shows 3.50 €).",
+    "One product can be taken off the order, and the total goes down by its price.",
+    "Going to the next customer empties the order and puts the total back to 0.",
+    "After two customers, the money earned since the start is the sum of their two orders."
+   ]
+  },
+  {
+   "id": "retro",
+   "asked": "J'ai un rendu de projet et je m'y prends toujours trop tard. Je voudrais une page où je mets la date du rendu et mes étapes avec le nombre de jours pour chacune (recherches, croquis, maquette, impression...), et qui me dit quel jour je dois commencer chaque étape en partant de la fin. Je veux pouvoir ajouter et supprimer des étapes, et qu'elle me prévienne si j'aurais déjà dû commencer.",
+   "must": [
+    "The due date can be set, and moving it one week later moves the start day of every step one week later.",
+    "A step can be added with a name and a number of days.",
+    "Every step shows the day on which it must start.",
+    "The steps follow one another back from the due date: the last one ends at the due date, and each one leaves the number of days typed for it before the next one starts.",
+    "A step can be deleted, and the start days of the steps before it are counted again.",
+    "With a due date too close for the total number of days, the page warns that the work should already have started; with a due date far away, it does not."
+   ]
+  },
+  {
+   "id": "lampe",
+   "asked": "Je présente ma lampe de bureau à l'oral et je voudrais une page qui la montre en grand, dessinée, pas besoin de photo. Quand je clique sur le pied, le bras ou l'abat-jour, on lit en quoi c'est fait (pied en béton, bras en laiton, abat-jour en papier). Je veux aussi un bouton pour l'allumer et l'éteindre, et pouvoir choisir entre trois couleurs d'abat-jour.",
+   "must": [
+    "A large drawing of a desk lamp is shown, and its base, its arm and its shade can be told apart.",
+    "Clicking the base of the lamp shows that it is made of concrete.",
+    "Clicking the arm of the lamp shows that it is made of brass.",
+    "Clicking the shade of the lamp shows that it is made of paper.",
+    "A button turns the lamp on and off, and the light is seen to come and go in the drawing.",
+    "Three colours can be chosen for the shade, and the shade in the drawing takes the chosen colour."
+   ]
+  },
+  {
+   "id": "horloge",
+   "asked": "Je voudrais une horloge bizarre à laisser tourner sur l'écran de l'atelier : trois cercles de couleur qui se remplissent, un pour les heures, un pour les minutes et un pour les secondes, à la vraie heure. À chaque nouvelle minute les trois couleurs changent. Si je clique sur les cercles l'heure s'affiche en chiffres, si je reclique elle disparaît, et il me faut un petit bouton pour passer du fond clair au fond sombre.",
+   "must": [
+    "Three coloured circles are shown: one for the hours, one for the minutes, one for the seconds.",
+    "The circle of the seconds is seen to fill up as the seconds pass.",
+    "The circles of the hours and the minutes are filled according to the real time (at a quarter past, the circle of the minutes is a quarter full).",
+    "When a new minute begins, the colours of the three circles change.",
+    "Clicking the circles shows the time in digits, and it is the time of the computer.",
+    "Clicking the circles again hides the digits.",
+    "A button changes the background from light to dark, and back."
+   ]
+  },
+  {
+   "id": "motif",
+   "asked": "Je dois faire un motif répété pour un tissu et j'aimerais essayer plein d'idées vite fait. Je voudrais choisir une forme (rond, triangle, feuille ou étoile), deux couleurs, la taille et l'espace entre les formes, et voir tout de suite le motif remplir un grand carré. Avec un bouton « surprends-moi » qui choisit tout au hasard, et un autre pour enregistrer l'image.",
+   "must": [
+    "A circle, a triangle, a leaf or a star can be chosen, and the pattern is then made of that shape.",
+    "Two colours can be chosen, and both are seen in the pattern.",
+    "The size of the shapes can be changed, and they get bigger or smaller in the pattern.",
+    "The space between the shapes can be changed, and they move apart or closer in the pattern.",
+    "The pattern repeats over the whole of a large square, and every change is seen in it at once.",
+    "Pressing « surprends-moi » several times gives patterns with other shapes, colours, sizes and spaces.",
+    "A button saves the pattern as an image file that opens and shows the same pattern."
+   ]
+  },
+  {
+   "id": "room",
+   "asked": "I'm redoing my bedroom for a space design project and I want to try the furniture out from above before I move anything. I'd like to type the size of the room in metres, then add a bed, a desk, a wardrobe and a chair, drag them around and turn them. It should all be at the right scale, and I want to be able to take a piece away too.",
+   "must": [
+    "Typing a width and a length in metres changes the shape of the room, drawn from above.",
+    "A bed, a desk, a wardrobe and a chair can each be added to the room.",
+    "A piece of furniture can be dragged to another place, and it stays where it is dropped.",
+    "A piece of furniture can be turned.",
+    "The furniture is at the scale of the room: in a room 4 metres long the bed takes about half of the length, and in a room 8 metres long about a quarter.",
+    "One piece can be taken away, and the others stay in place."
+   ]
+  },
+  {
+   "id": "exposure",
+   "asked": "I always mix up aperture, shutter speed and ISO and we have a photo test on Friday. Can you make a page with a drawn scene, a cyclist going past in a street, and a slider for each of the three so I see what it does: the picture gets lighter or darker, the background goes blurry, the cyclist gets smeared, the grain comes up? And tell me if my photo is too dark, good or too bright.",
+   "must": [
+    "A drawn street with a cyclist is shown, with three sliders: aperture, shutter speed and ISO.",
+    "Each of the three sliders, moved alone, makes the picture lighter or darker.",
+    "Opening the aperture wide makes the background blurry, and closing it makes the background sharp.",
+    "A slow shutter speed smears the cyclist, and a fast one shows the cyclist sharp.",
+    "A high ISO puts grain on the picture that is not there at a low ISO.",
+    "The page says if the photo is too dark, good or too bright, and all three answers can be reached with the sliders."
+   ]
+  },
+  {
+   "id": "birthday",
+   "asked": "My friend Lina turns 18 on Monday and I want to make a card to open on the screen. It starts as a closed envelope, you click and the card comes out with a cake and five candles, and you click each candle to blow it out. When they're all out there's confetti and the message \"Happy 18th Lina, you legend!\", plus a button to light the candles again.",
+   "must": [
+    "At the start there is a closed envelope, and the cake is not seen yet.",
+    "Clicking the envelope makes the card come out, with a cake and five lit candles.",
+    "Clicking one candle blows out that candle, and the others stay lit.",
+    "Confetti comes when the fifth candle is out, and not before.",
+    "The message \"Happy 18th Lina, you legend!\" appears, in these words, when all the candles are out.",
+    "A button lights the five candles again, and they can be blown out a second time."
+   ]
+  },
+  {
+   "id": "story",
+   "asked": "I want a short scary story that you play by clicking: you're locked in the school at night and you have to get out. Each page has a bit of text, a small drawing that goes with it and two choices, and on the way you can find a key or a torch that you keep and still see on the screen after. I want one ending where you get out and one where you don't, and a button to start again.",
+   "must": [
+    "The story begins with you locked in the school at night.",
+    "Each page before an ending has some text, a drawing that goes with the text, and two choices to click.",
+    "From the same page, the two choices lead to different pages.",
+    "A key or a torch can be found, and it is still seen on the screen on the pages after.",
+    "Some choices lead to an ending where you get out of the school.",
+    "Other choices lead to an ending where you do not get out.",
+    "A button starts the story again from its first page."
+   ]
+  },
+  {
+   "id": "pencil",
+   "asked": "Make me a little game for the break: you're a pencil at the bottom of the screen, you go left and right with the arrow keys and you catch the sheets of paper that fall from the top, but not the coffee cups. One point for each sheet, and you have three lives and lose one every time you catch a coffee. It gets faster and faster, and at the end I want to see my score, my best score and a button to play again.",
+   "must": [
+    "The left and right arrow keys move a pencil along the bottom of the screen.",
+    "Sheets of paper and coffee cups fall from the top, and they can be told apart.",
+    "Catching a sheet of paper adds one point to the score.",
+    "Catching a coffee cup takes away one of the three lives, and the game ends when the third one is lost.",
+    "After half a minute of play, things fall faster than at the start.",
+    "At the end the score and the best score are shown, and the best score is the highest of the games played.",
+    "A button starts a new game, with the score at 0 and three lives."
+   ]
+  }
+ ]
+}

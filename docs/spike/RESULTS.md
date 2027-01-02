@@ -4978,7 +4978,7 @@ for each (118 things, and two common ones), and the rules of the judging were co
 | Acts in the window, pictures among them | | | 27 (8 to 48), 5.5 (1 to 11) |
 | Changed its page | | 17 | 13 |
 
-**The plan's rule, to the letter: three pages fewer, and it asks for at least four. The window is not built; the agent is only made to read again** (this is not in the product either, and waits for the owner). The owner may change the four, as the plan says. **It is one page from the line, with one run each way:** a second run could fall on the other side.
+**The plan's rule, to the letter: three pages fewer, and it asks for at least four. The window is not built; the agent is only made to read again** (this is not in the product either, and waits for the owner). The owner may change the four, as the plan says. **It is one page from the line, with one run each way.** So a second run was made, with its own rule: below. It says the same.
 
 | The pages where something fails (the number is the thing's, in its list; *size*: on a phone or a computer something is out of reach or covered; *errors*: in the console) | As made | After reading | After the window |
 |---|---|---|---|
@@ -5017,37 +5017,44 @@ for each (118 things, and two common ones), and the rules of the judging were co
 - **With the window the agent changed the person's page to test it,** once in twenty (the memory game: it fixed the order of the cards, won, and put the file back, byte for byte).
 - **It says *nothing else is wrong* when something is:** on the five pages left with a fault. So does the one that reads, on its eight.
 
-**Not checked:** a second run of anything; another model; a Mac, a real phone, a slow laptop; several people at once; reading again **and** the page check's errors together; the two ways one after the other.
+**Not checked:** another model; a Mac, a real phone, a slow laptop; several people at once; the two ways one after the other. A second run, and reading again with the page check's errors, were done since: below.
 
-### The second run, the same morning: ten pages of twenty have both ways, so its rule is not answered
+### The second run, 1 and 2 January: both ways once more on the twenty pages. 7 fewer of 40, and the rule asks for 8: the window is not built
 
 The first run came out one page from the line. So both ways were asked once more, from the **same** pages as made, by the same judges under new names, with a rule written and committed before (54782885): *two runs together, 40 pages a way; the window is built only if at least 8 fewer are left with a fault.*
-**Done between 09:24 and 10:53: read again, 20 pages of 20; tried in the window, 10 of 20.** No window could be opened from 09:48 to 10:37 but for one page (the last checks of v0.2.39 had the computer). Only the ten pages that have both ways count: those that took the least time in the first run, an order written before.
 
-| The same ten pages | Read again, first run | second | **together (20)** | Our window, first run | second | **together (20)** |
+| The same twenty pages | Read again, first run | second | **together (40)** | Our window, first run | second | **together (40)** |
 |---|---|---|---|---|---|---|
-| **Pages left with a fault** | 5 | 5 | **10** | 3 | 2 | **5** |
-| Faults | 8 | 6 | 14 | 3 | 2 | 5 |
-| Seconds, the middle one | 55.5 | 75 | | 101 | 141.5 | |
-| Steps | 5 | 5 | | 25.5 | 30 | |
-| Tokens written | 3,997 | 5,181 | | 5,931 | 8,466 | |
-| Most tokens held | 11,297 | 12,182 | | 23,345 | 24,270 | |
+| **Pages left with a fault** | 8 | 8 | **16** | 5 | 4 | **9** |
+| Faults | 12 | 13 | 25 | 5 | 5 | 10 |
+| Seconds, the middle one | 70 | 85.5 | | 113 | 158.5 | |
+| Steps | 4.5 | 5 | | 27.5 | 30 | |
+| Tokens written | 4,601 | 5,762 | | 6,912 | 8,637 | |
+| Most tokens held | 11,935 | 12,198 | | 24,055 | 24,270 | |
 
-**The rule is not answered: 20 pages a way, and it asks for 40.** On these, the window leaves five fewer. **It can still fall on either side:** with the whole first run, the window has 6 fewer so far; it needs 2 more on the ten pages that are left, and the first run found 1 there. These ten are not a fair half: they are the short ones, and in the first run they gave 2 of its 3 pages of difference. Five of 20 is not to be doubled.
+**By the rule the window is not built: 16 after reading, 9 after the window, 7 fewer, and it asks for 8.** The first run asked for four of twenty and gave three; the two together ask for eight of forty and give seven. Both times one page from the line. The last page, the timer, decided alone: the 39 others gave 15 and 8.
 
 | What fails (numbers as above) | As made | Read again, 1st and 2nd run | Window, 1st and 2nd run |
 |---|---|---|---|
 | `folio` | 1, 2, errors | 1, 2, errors; then **none** | none; none |
+| `affiche` | 6, size | size; size | none; none |
+| `bricks` | 4 | 4; 4 | none; none |
 | `pixel` | 3, 7, size | none; then **3**: the colour chosen is never painted | none; none |
 | `pad` | 2 | 2; 2 | 2; then **none** |
-| `affiche` | 6, size | size; size | none; none |
 | `portes` | 3, 5, errors | 3, errors; 3, errors | 5; 5 |
+| `palette` | 4, 6, size | 4, size; then **4, 6, size** | 6; then **4, 6** |
 | `pendu` | 1 | 1; 1 | 1; 1 |
-| `frise` | 3 | none; none | none; none |
-| `atelier`, `quiz`, `budget` | none | none; none | none; none |
+| `crit` | 6, size | 6; 2, 5, 6 | 6; 6 |
+| `kanban`, `points`, `frise` | 2, 1 and 1 faults | none; none | none; none |
+| The eight others | none | none; none | none; none |
 
-- **Seven pages come out the same in both runs, both ways.** Three changed side: reading found the portfolio's error the second time, and missed the pixel editor's colour; the window's agent saw, the second time, that the drawing page forgets the brush.
-- No correction broke a thing of the lists. Three tries and one reading changed nothing in their page.
+- **Where only one way leaves the page good, it is always the window:** seven times of 40, and never the other way. They are five different pages: the poster and the brick breaker twice, the portfolio, the drawing page and the pixel editor once.
+- **What these seven are:** the poster (twice) forgot the line that tells a phone how wide the page is, so all is tiny there; the brick breaker (twice) does not write its last figures, and says *Lives: 1* when the game is lost; the portfolio throws an error as it opens; the drawing page forgets the colour and the thickness when the window changes size; in the pixel editor, choosing a colour of the palette does not choose it.
+- **Three of the seven need no window.** The error at opening is named by the page check that ships. The phone line is a thing any program can look for in the file: of the twenty pages as made, the two that lack it are the two that are tiny on a phone. The page check does not look for it today.
+- **Asked twice, a page most often ends the same** (left with a fault, or not): after reading 18 pages of 20, after the window 19 of 20.
+- No correction broke a thing of the lists, in either run (the timer's 2 and 5 after the second reading are its bar, which was 0 points high as made too: below).
+
+**What the window costs,** over all its 40 checks: the middle one 135 s, 28.5 steps, 26 acts and 5 pictures; the longest 10 minutes, 60 acts and 23 pictures (the memory game, which it left as it was). Reading: 83.5 s, 5 steps, no picture. **Making the page itself took 32 s.** So after a page is made, a person waits about a minute and a half more with reading, and more than two with the window. All the checks one after the other, the mean is 91 s and 169 s. Several at once were not measured.
 
 **Reading again with the page check's words** (apart, not in the rule): the words of *read again*, then the message that *Try to fix the errors* sends, word for word. Three runs for each of the two pages where the check names an error.
 
@@ -5057,14 +5064,50 @@ The first run came out one page from the line. So both ways were asked once more
 | `portes` | 3, 5, errors | 3, errors; 3, errors | **5, 5, 5** | 5; 5 |
 | Steps, seconds | | 4 to 6, 47 to 64 s | **4, 20 to 29 s** | 7 to 30, 34 to 154 s |
 
-- **Six times of six the error is repaired, in 4 steps, and what is left is what the window leaves.** The open day's page is even the same as the window's, byte for byte.
-- **It corrects the first run's estimate:** not 6 pages at best but 7. In the two runs together, on these ten pages, reading would go from 10 to 9 of 20: one page. The product's message ends the demand with *change nothing else*, and the agent obeyed: the menu that covers the title, which reading alone had repaired twice, stays.
+- **Six times of six the error is repaired, in 4 steps, and what is left is what the window leaves.** The product's message ends with *change nothing else*, and the agent obeyed: the menu that covers the title, which reading alone had repaired twice, stays.
 - Two pages and one kind of fault, an error that the page throws as it opens. What only acting or looking finds, the check does not see.
 
-**The way it was done.** Same build, same words, same Spark: 70 tokens a second over the whole, 67 in the first run for the same runs, so nobody slowed it; the agent wrote more. One try (the pixel editor) was cut by us after half a minute, by a mistake in changing lanes, and done again; it had left nothing. Six verdicts of 127 are by hand, with the same second tries as in the first run (the drawing page's brush, the poster moved by a finger on a page drawn tiny), or by reading (the quiz, the hangman's words).
-A page left the same, byte for byte, as one judged in the first run took its verdicts. No judge was changed. **One verdict of these carries weight:** the script passes the drawing page both ways, and the second try (the brush after the window changes size) makes reading fail and the window pass; without it the gap is four pages, not five.
-**Only one picture of this run was looked at;** in the first run many were, before the key, and that is how the brush's fault was first seen. A fault that only shows on a picture would have been missed here, both ways alike.
-**Left:** ten tries (`moyenne` to `crit`) and their judges, about an hour and a half: `second.sh` goes on where it stopped.
+**The way it was done**
+- Same build as the first run, same words, same Spark, shared with others; 65 to 70 tokens a second in the two runs. Ten tries on the morning of 1 January, nine between 00:37 and 01:22 on 2 January, the timer at 03:25, after this computer had been left to another measure. One try (the pixel editor) was cut by us after half a minute, by a mistake in changing lanes, and done again; it had left nothing.
+- A page left the same, byte for byte, as one judged in the first run took its verdicts. 16 verdicts of 215 are by hand, with the same second tries as in the first run. **Three carry weight:** *Lives: 1* (bricks, each run), and the brush after the window changes size (the drawing page, second run), which the script passes both ways: without these two the window would look less good. And the timer's button, which pulls the other way:
+- **The answer rests on the timer's button.** At 0 it says *Start*, it can be pressed, and nothing happens. It counts as a fault in the four copies. **If it did not, it would be 15 pages against 7: 8 fewer, and the rule would say to build.** Why it counts: the list, written before any page, asks that *what the buttons say then is what they do*; it was failed in the first run too, before that key was opened; and the exact words were committed before this try.
+- **Pictures of every page were looked at, both ways alike.** For nine of the last ten pages before the key was seen; for the timer a minute after (its verdicts come from a measure and a press, and the second judge looked without the key); for the first ten of this run on the night after, with the key open. No fault of the lists was found that the judges had passed.
+- **The key of nine pages was seen by mistake** after their verdicts were written and before the timer was tried: none of them was changed. Since the judge then knew that the timer decided alone, what would fail on it was written exactly and committed before its try, and a second judge, who knew neither the ways nor what was at stake, tried the same copies with the same written measure: the same sixteen verdicts. On the button they hesitated, since the clock does stop and *Next person* works, and the written measure decided. The key was opened before they had finished; they were not told.
+- **The timer's bar** (0 points high as made and after the first reading, seen in the first run after its key and not counted there) was looked at on every copy this time: after the second reading it is still 0 points high, so things 2 and 5 fail there; the window's agent had repaired it (331 points). Without this look, reading's second run has 11 faults and not 13. The pages do not change, since the button at 0 fails both ways.
+
+**Not checked:** another model; a Mac, a real phone, a slow laptop; several people at once; the phone line in the page check; pages that are not these twenty.
+
+### Is there something smaller than a window? Six questions to the agent, on ten other pages: they do not help
+
+Two of the seven pages above only lacked one line, and the others had small oversights in the code. So six short questions were written from these faults ([habits.txt](runs/vibe-browser/measure/habits.txt): the phone line; is what is chosen what is used; the last figures; without a keyboard or a mouse; does something cover a title; can the words be read).
+On the twenty pages themselves they seemed to work, as they had to: in the code, the causes of all seven are corrected (20 readings, 52 s the middle one; two of them also had the page check's words; read, not judged).
+**So they were tried on pages they had not seen.** Ten requests, written by an agent that knew nothing of the questions or of the faults; made once, then read again twice each way, with the same words and with the six questions. The rule was committed before any page was made (cf76ba50): *they hold if at least 4 fewer pages of 20 are left with a fault, and they break no more than plain reading.* Two judges, with no names and not told what for.
+
+| Ten other pages, twice each way | As made (10) | Read again (20) | Read again with the six questions (20) |
+|---|---|---|---|
+| **Left with a fault, first judge** | 5 | **6** | **7** |
+| **Left with a fault, second judge** | 4 | **5** | **7** |
+| Broken on the way | | 0 | 1 |
+| Seconds, the middle one (least to most) | 29 (21 to 134) | 60 (26 to 161) | 54.5 (20 to 130) |
+| Steps, tokens written | 4, 3,404 | 5, 5,819 | 5, 5,402 |
+
+**They do not hold, in the count of either judge: one or two pages more, not four fewer.** We had written that we expected this. It was worth asking: on the twenty pages where they were born, they looked like the answer.
+
+| What fails | As made | Read again, twice | With the questions, twice |
+|---|---|---|---|
+| `story`, a story to click through | nothing shows: an error as it opens | the same; then repaired, and two choices that lead to one page | repaired, with that same fault; then **the same page as made** |
+| `retro`, a plan back from a due date | a step's name cannot be typed; a step that crosses the change to summer time begins a day early | the second only; then **none** | the second; the second |
+| `room`, a bedroom from above | the panel covers a corner, where a chair disappears | the same; the same | the same; the same |
+| `motif`, a repeated pattern | tiny on a phone: no phone line (the first judge says a fault, the second not) | the same; then none | none; none |
+| `birthday`, a card | wider than a phone | none; none | none; none |
+| `caisse`, a till | none | none; none | none; then an error in the console, from a check that the agent had added |
+| `lampe`, `horloge`, `exposure`, `pencil` | none | none; none | none; none |
+
+- **What holds is the phone line alone.** Three pages of these ten lack it as made, and two of the twenty: **5 of 30.** With the question it is always put back (6 times of 6); without it, 4 times of 6. A program can look for it, with no model.
+- **The worst page is one that the page check of today names:** the story that shows nothing. Neither way is told of it here: in four readings it was missed twice. Run on the 44 different copies, the check names that page and the till's added check, with the line, and no other.
+- **Reading again is worth something, by itself:** over the thirty pages it goes from 12 of 20 as made to 8 and 8, and from 4 or 5 of 10 to between 2 and 4.
+- The two judges gave the same verdict 358 times of 367. They tried again what differed, each told what the other had seen; 361 in the end. What is left: whether a page drawn tiny on a phone is a fault, and whether the change of hour also fails the first thing of the list. Neither changes the answer. Counted as in the twenty pages (no phone line is a fault), it is 7 and 7.
+- **Not checked:** the questions together with the page check's words; another model; more than two readings of a page.
 
 ## LOL Motion: can a program see that a thing is lost in the colour behind it? (2027-01-01, 06:34, this computer, no model)
 

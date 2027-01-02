@@ -1,0 +1,184 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Frise des mouvements du design — 1850 à aujourd'hui</title>
+<style>
+  :root { --bg:#f6f3ec; --ink:#1d1a16; --line:#c9c2b4; --accent:#c2451e; }
+  * { box-sizing:border-box; }
+  body { margin:0; font-family:Georgia, 'Times New Roman', serif; background:var(--bg); color:var(--ink); overflow:hidden; height:100vh; height:100dvh; display:flex; flex-direction:column; }
+  header { flex:none; display:flex; align-items:center; gap:1rem; padding:.8rem 1rem; border-bottom:1px solid var(--line); }
+  header h1 { font-size:1.05rem; margin:0; flex:1; font-weight:normal; }
+  header button { font:inherit; font-size:1.4rem; line-height:1; padding:.3rem .9rem; background:none; border:1px solid var(--ink); border-radius:999px; cursor:pointer; }
+  header button:hover { background:var(--ink); color:var(--bg); }
+  #viewport { flex:1; min-height:0; position:relative; overflow:hidden; touch-action:none; cursor:grab; user-select:none; }
+  #viewport.dragging { cursor:grabbing; }
+  #strip { position:absolute; top:0; left:0; height:100%; will-change:transform; }
+  .era { position:absolute; top:26px; height:8px; border-radius:4px; opacity:.85; }
+  .tick { position:absolute; bottom:24px; width:2px; height:12px; background:var(--line); }
+  .tick span { position:absolute; top:16px; left:-14px; font-size:.72rem; color:#6f695e; }
+  .axis { position:absolute; bottom:36px; left:0; height:2px; background:var(--line); }
+  .node { position:absolute; top:50%; transform:translate(-50%,-50%); display:flex; flex-direction:column; align-items:center; gap:.4rem; cursor:pointer; }
+  .node .dot { width:16px; height:16px; border-radius:50%; background:var(--ink); border:3px solid var(--bg); box-shadow:0 0 0 2px var(--ink); transition:background .15s, transform .15s; }
+  .node:hover .dot { transform:scale(1.3); }
+  .node.active .dot { background:var(--accent); box-shadow:0 0 0 2px var(--accent); }
+  .node .label { writing-mode:vertical-rl; transform:rotate(180deg); font-size:.85rem; white-space:nowrap; max-height:170px; }
+  #card { position:fixed; right:1.2rem; bottom:1.2rem; width:min(340px, calc(100vw - 2.4rem)); background:#fffdf8; border:1px solid var(--ink); padding:1rem 1.2rem; display:none; box-shadow:6px 6px 0 rgba(29,26,22,.15); }
+  #card.open { display:block; }
+  #card h2 { margin:.1rem 0 .3rem; font-size:1.25rem; color:var(--accent); }
+  #card .dates { font-size:.85rem; letter-spacing:.06em; text-transform:uppercase; color:#6f695e; margin-bottom:.6rem; }
+  #card ul { margin:0 0 .6rem; padding-left:1.1rem; }
+  #card .hint { font-size:.8rem; color:#6f695e; }
+  #card button.close { position:absolute; top:.3rem; right:.4rem; border:none; background:none; font-size:1.2rem; cursor:pointer; color:#6f695e; }
+</style>
+</head>
+<body>
+<header>
+  <button id="prev" title="Mouvement précédent" aria-label="Précédent">‹</button>
+  <h1>Frise des mouvements du design — de 1850 à aujourd'hui</h1>
+  <button id="next" title="Mouvement suivant" aria-label="Suivant">›</button>
+</header>
+
+<div id="viewport"><div id="strip"></div></div>
+
+<aside id="card" role="dialog" aria-live="polite">
+  <button class="close" id="close" aria-label="Fermer">×</button>
+  <h2 id="card-title"></h2>
+  <div class="dates" id="card-dates"></div>
+  <ul id="card-names"></ul>
+  <p class="hint" id="card-desc"></p>
+</aside>
+
+<script>
+const NOW = new Date().getFullYear();
+// [titre, année de début, année de fin (null = aujourd'hui), trois noms, une phrase]
+const MOVEMENTS = [
+  ["Arts and Crafts", 1860, 1910, ["William Morris","Philip Webb","C. R. Ashbee"], "Réhabilitation de l'artisanat face à la production industrielle."],
+  ["Art nouveau", 1890, 1914, ["Victor Horta","Hector Guimard","Alphonse Mucha"], "Lignes sinueuses inspirées des formes de la nature."],
+  ["Bauhaus", 1919, 1933, ["Walter Gropius","Marcel Breuer","Ludwig Mies van der Rohe"], "Unité de l'art et du technique : la forme suit la fonction."],
+  ["Art déco", 1920, 1939, ["Jacques-Émile Ruhlmann","Eileen Gray","Tamara de Lempicka"], "Geometry, matériaux nobles et modernité décorative des Années folles."],
+  ["Streamline", 1934, 1950, ["Henry Dreyfuss","Raymond Loewy","Walter Dorwin Teague"], "L'élancement aérodynamique comme promesse de vitesse et de progrès."],
+  ["Moderne milieux", 1945, 1965, ["Charles Eames","Ray Eames","George Nelson"], "Contreplaqué moule, organicisme et confort démocratique aux États-Unis."],
+  ["Space Age", 1960, 1975, ["Verner Panton","Joe Colombo","Eero Aarnio"], "Plastique, bulles et couleurs vives inspirés par la conquête spatiale."],
+  ["Memphis", 1981, 1987, ["Ettore Sottsass","Michele De Lucchi","Martine Bedin"], "Détournement pop des codes du bon goût : couleur criarde et ironie."],
+  ["Design numérique et interaction", 1990, null, ["Bill Moggridge","Don Norman","John Maeda"], "De l'ordinateur portable à l'UX : le design devient interface."],
+  ["Design durable", 2005, null, ["William McDonough","Michael Braungart","Kate Fletcher"], "Éco-efficacité, économie circulaire et sobriété comme programme."]
+];
+
+const MIN_YEAR = 1850;
+const PX_PER_YEAR = 14;                     // largeur de la frise en pixels par année
+const STRIP_W = (NOW - MIN_YEAR) * PX_PER_YEAR + 320;
+const xOf = y => (y - MIN_YEAR) * PX_PER_YEAR + 160;
+
+const viewport = document.getElementById('viewport');
+const strip = document.getElementById('strip');
+let offset = 0, sel = -1;
+
+function build() {
+  // axe, graduations décennales, barres d'époque
+  const axis = document.createElement('div');
+  axis.className = 'axis';
+  axis.style.width = STRIP_W + 'px';
+  strip.appendChild(axis);
+  for (let y = 1850; y <= NOW; y += 10) {
+    const t = document.createElement('div');
+    t.className = 'tick';
+    t.style.left = xOf(y) + 'px';
+    t.innerHTML = '<span>' + y + '</span>';
+    strip.appendChild(t);
+  }
+  MOVEMENTS.forEach((m, i) => {
+    const end = m[2] ?? NOW;
+    const bar = document.createElement('div');
+    bar.className = 'era';
+    bar.style.left = xOf(m[1]) + 'px';
+    bar.style.width = Math.max((end - m[1]) * PX_PER_YEAR, 24) + 'px';
+    bar.style.background = `hsl(${i * 36 % 360} 45% 62%)`;
+    strip.appendChild(bar);
+
+    const node = document.createElement('div');
+    node.className = 'node';
+    node.style.left = xOf((m[1] + end) / 2) + 'px';
+    node.dataset.i = i;
+    node.innerHTML = '<div class="label">' + m[0] + '</div><div class="dot"></div>';
+    strip.appendChild(node);
+  });
+}
+
+function setOffset(x, clamp = true) {
+  const max = viewport.clientWidth - STRIP_W;      // valeur négative
+  offset = clamp ? Math.min(0, Math.max(max, x)) : x;
+  strip.style.transform = `translateX(${offset}px)`;
+}
+
+function centerOn(i) {
+  const m = MOVEMENTS[i];
+  const end = m[2] ?? NOW;
+  setOffset(-(xOf((m[1] + end) / 2) - viewport.clientWidth / 2));
+}
+
+function openCard(i) {
+  sel = i;
+  strip.querySelectorAll('.node').forEach(n => n.classList.toggle('active', +n.dataset.i === i));
+  const m = MOVEMENTS[i];
+  document.getElementById('card-title').textContent = m[0];
+  document.getElementById('card-dates').textContent = m[1] + ' – ' + (m[2] ?? 'aujourd’hui');
+  const ul = document.getElementById('card-names');
+  ul.innerHTML = '';
+  m[3].forEach(n => { const li = document.createElement('li'); li.textContent = n; ul.appendChild(li); });
+  document.getElementById('card-desc').textContent = m[4];
+  document.getElementById('card').classList.add('open');
+}
+
+function closeCard() {
+  sel = -1;
+  document.getElementById('card').classList.remove('open');
+  strip.querySelectorAll('.node.active').forEach(n => n.classList.remove('active'));
+}
+
+// glisser : pointer events couvrent souris, tactile et stylet
+let dragging = false, moved = false, startX = 0, startOffset = 0, pressNode = null;
+viewport.addEventListener('pointerdown', e => {
+  if (e.target.closest('#card')) return;
+  dragging = true; moved = false;
+  pressNode = e.target.closest('.node');   // mémorisé ici : la capture du pointeur redirige ensuite les clics vers le conteneur
+  startX = e.clientX; startOffset = offset;
+  viewport.classList.add('dragging');
+  viewport.setPointerCapture(e.pointerId);
+});
+viewport.addEventListener('pointermove', e => {
+  if (!dragging) return;
+  const dx = e.clientX - startX;
+  if (Math.abs(dx) > 4) moved = true;
+  setOffset(startOffset + dx);
+});
+const endDrag = e => {
+  if (!dragging) return;
+  dragging = false;
+  viewport.classList.remove('dragging');
+  // relâchement sans glissement sur un nœud -> sa fiche (souris et doigt)
+  if (e.type === 'pointerup' && !moved && pressNode) openCard(+pressNode.dataset.i);
+  pressNode = null;
+};
+viewport.addEventListener('pointerup', endDrag);
+viewport.addEventListener('pointercancel', endDrag);
+
+// la position gardée reste valide après un changement de taille de la fenêtre
+addEventListener('resize', () => setOffset(offset));
+
+document.getElementById('prev').onclick = () => { openCard(sel <= 0 ? MOVEMENTS.length - 1 : sel - 1); centerOn(Math.max(sel, 0)); };
+document.getElementById('next').onclick = () => { openCard(sel >= 0 && sel < MOVEMENTS.length - 1 ? sel + 1 : 0); centerOn(Math.max(sel, 0)); };
+document.getElementById('close').onclick = closeCard;
+addEventListener('keydown', e => {
+  if (e.key === 'Escape') closeCard();
+  if (e.key === 'ArrowLeft' || e.key === 'ArrowRight') document.getElementById(e.key === 'ArrowLeft' ? 'prev' : 'next').click();
+});
+
+build();
+setOffset(0);
+openCard(0);        // ouvre la première fiche et centre la frise sur elle
+centerOn(0);
+</script>
+</body>
+</html>

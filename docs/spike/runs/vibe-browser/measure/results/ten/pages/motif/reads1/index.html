@@ -1,0 +1,106 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<title>Motif à répéter</title>
+<style>
+  body { font-family: system-ui, sans-serif; margin: 20px; display: flex; gap: 24px; flex-wrap: wrap; }
+  canvas { border: 1px solid #ccc; border-radius: 8px; background: #fff; max-width: 100%; height: auto; }
+  .controls { min-width: 240px; display: flex; flex-direction: column; gap: 14px; }
+  label { font-size: 14px; }
+  input[type=range] { width: 100%; }
+  .colors { display: flex; gap: 8px; }
+  button { padding: 8px 12px; border-radius: 6px; border: 1px solid #999; cursor: pointer; font-size: 14px; }
+</style>
+</head>
+<body>
+<canvas id="c" width="800" height="800"></canvas>
+<div class="controls">
+  <label>Forme<br><select id="shape">
+    <option value="rond">Rond</option>
+    <option value="triangle">Triangle</option>
+    <option value="feuille">Feuille</option>
+    <option value="etoile">Étoile</option>
+  </select></label>
+  <label>Couleurs<div class="colors">
+    <input type="color" id="col1" value="#e63946">
+    <input type="color" id="col2" value="#f4a261">
+  </div></label>
+  <label>Taille des formes : <span id="sizeV"></span><br><input type="range" id="size" min="8" max="90" value="36"></label>
+  <label>Espace entre les formes : <span id="gapV"></span><br><input type="range" id="gap" min="4" max="120" value="50"></label>
+  <button id="rand">🎲 Surprends-moi</button>
+  <button id="save">💾 Enregistrer l'image</button>
+</div>
+<script>
+const c = document.getElementById('c'), ctx = c.getContext('2d');
+const $ = id => document.getElementById(id);
+
+function drawShape(kind, x, y, r) {
+  ctx.beginPath();
+  if (kind === 'rond') {
+    ctx.arc(x, y, r / 2, 0, Math.PI * 2);
+  } else if (kind === 'triangle') {
+    for (let i = 0; i < 3; i++) {
+      const a = -Math.PI / 2 + i * 2 * Math.PI / 3;
+      ctx[i ? 'lineTo' : 'moveTo'](x + r / 2 * Math.cos(a), y + r / 2 * Math.sin(a));
+    }
+    ctx.closePath();
+  } else if (kind === 'feuille') {
+    // deux courbes qui se croisent = feuille
+    const h = r * 0.7;
+    ctx.moveTo(x, y - h);
+    ctx.quadraticCurveTo(x + r * 0.7, y, x, y + h);
+    ctx.quadraticCurveTo(x - r * 0.7, y, x, y - h);
+  } else if (kind === 'etoile') {
+    for (let i = 0; i < 10; i++) {
+      const a = -Math.PI / 2 + i * Math.PI / 5;
+      const rad = i % 2 ? r * 0.22 : r / 2;
+      ctx[i ? 'lineTo' : 'moveTo'](x + rad * Math.cos(a), y + rad * Math.sin(a));
+    }
+    ctx.closePath();
+  }
+  ctx.fill();
+}
+
+function draw() {
+  const size = +$('size').value, gap = +$('gap').value;
+  $('sizeV').textContent = size + ' px';
+  $('gapV').textContent = gap + ' px';
+  ctx.fillStyle = '#ffffff';
+  ctx.fillRect(0, 0, c.width, c.height);
+  const step = size + gap;
+  let row = 0;
+  for (let y = step / 2; y < c.height + step; y += step, row++) {
+    // rangées décalées pour un motif tissu plus vivant
+    const offset = row % 2 ? step / 2 : 0;
+    for (let x = step / 2 + offset; x < c.width + step; x += step) {
+      ctx.fillStyle = (row + Math.round(x / step)) % 2 ? $('col2').value : $('col1').value;
+      drawShape($('shape').value, x, y, size);
+    }
+  }
+}
+
+['shape', 'col1', 'col2', 'size', 'gap'].forEach(id => $(id).addEventListener('input', draw));
+
+$('rand').onclick = () => {
+  const opts = $('shape').options;
+  $('shape').value = opts[Math.random() * opts.length | 0].value;
+  const hex = () => '#' + [0,0,0].map(() => (Math.random() * 256 | 0).toString(16).padStart(2, '0')).join('');
+  $('col1').value = hex();
+  do { $('col2').value = hex(); } while ($('col2').value === $('col1').value);
+  $('size').value = 8 + Math.random() * 82 | 0;
+  $('gap').value = 4 + Math.random() * 116 | 0;
+  draw();
+};
+
+$('save').onclick = () => {
+  const a = document.createElement('a');
+  a.download = 'motif.png';
+  a.href = c.toDataURL('image/png');
+  a.click();
+};
+
+draw();
+</script>
+</body>
+</html>

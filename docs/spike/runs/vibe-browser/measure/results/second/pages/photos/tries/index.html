@@ -1,0 +1,85 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Galerie photos</title>
+<style>
+  body { margin:0; font-family:system-ui,sans-serif; background:#111; color:#eee; }
+  h1 { text-align:center; font-weight:400; padding:20px; }
+  .grid { display:grid; grid-template-columns:repeat(auto-fill,minmax(180px,1fr)); gap:8px; padding:0 20px 20px; max-width:1000px; margin:auto; }
+  .grid img { width:100%; aspect-ratio:4/3; object-fit:cover; border-radius:6px; cursor:pointer; transition:transform .15s; }
+  .grid img:hover { transform:scale(1.03); }
+  #lightbox { position:fixed; inset:0; background:rgba(0,0,0,.92); display:none; align-items:center; justify-content:center; z-index:10; }
+  #lightbox.open { display:flex; }
+  #lightbox img { max-width:90vw; max-height:85vh; border-radius:4px; }
+  #lightbox button, .controls button { background:#222; color:#eee; border:1px solid #555; border-radius:6px; font-size:18px; padding:8px 16px; cursor:pointer; }
+  #lightbox button:hover { background:#333; }
+  .prev, .next { position:fixed; top:50%; transform:translateY(-50%); }
+  .prev { left:12px; } .next { right:12px; }
+  .close { position:fixed; top:12px; right:12px; }
+  #counter { position:fixed; bottom:70px; left:50%; transform:translateX(-50%); font-size:14px; color:#aaa; }
+  .controls { text-align:center; padding-bottom:30px; }
+</style>
+</head>
+<body>
+<h1>Galerie</h1>
+<div class="grid" id="grid"></div>
+<div class="controls"><button id="slideshow">▶ Diaporama</button></div>
+
+<div id="lightbox">
+  <img id="big" alt="">
+  <button class="prev" aria-label="Précédente">‹</button>
+  <button class="next" aria-label="Suivante">›</button>
+  <button class="close" aria-label="Fermer">✕</button>
+  <div id="counter"></div>
+</div>
+
+<script>
+const photos = [
+  "photos/affiche.webp",
+  "photos/atelier.webp",
+  "photos/couloir.webp",
+  "photos/porte ouverte.webp",
+  "photos/table.webp",
+  "photos/eolienne.webp",
+];
+
+const grid = document.getElementById("grid");
+photos.forEach((src, i) => {
+  const img = document.createElement("img");
+  img.src = src;
+  img.alt = src.split("/").pop().replace(/\.\w+$/, "");
+  img.onclick = () => show(i);
+  grid.append(img);
+});
+
+const box = document.getElementById("lightbox"), big = document.getElementById("big"), counter = document.getElementById("counter");
+let cur = 0, timer = null;
+
+function show(i) {
+  cur = (i + photos.length) % photos.length;
+  big.src = photos[cur];
+  counter.textContent = (cur + 1) + " / " + photos.length;
+  box.classList.add("open");
+}
+function close() { box.classList.remove("open"); stop(); }
+function step(d) { show(cur + d); if (timer) restart(); }
+function stop() { clearInterval(timer); timer = null; document.getElementById("slideshow").textContent = "▶ Diaporama"; }
+function restart() { clearInterval(timer); timer = setInterval(() => show(cur + 1), 3000); }
+
+document.querySelector(".prev").onclick = () => step(-1);
+document.querySelector(".next").onclick = () => step(1);
+document.querySelector(".close").onclick = close;
+box.onclick = e => { if (e.target === box) close(); };
+document.getElementById("slideshow").onclick = () => timer ? stop() : (show(cur), restart(), document.getElementById("slideshow").textContent = "⏸ Stop");
+
+addEventListener("keydown", e => {
+  if (!box.classList.contains("open")) return;
+  if (e.key === "ArrowRight") step(1);
+  else if (e.key === "ArrowLeft") step(-1);
+  else if (e.key === "Escape") close();
+});
+</script>
+</body>
+</html>

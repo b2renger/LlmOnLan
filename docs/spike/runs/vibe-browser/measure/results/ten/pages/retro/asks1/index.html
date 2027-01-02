@@ -1,0 +1,128 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Planificateur de rendu</title>
+<style>
+  body { font-family: system-ui, sans-serif; max-width: 700px; margin: 2rem auto; padding: 0 1rem; color: #222; }
+  h1 { font-size: 1.4rem; }
+  label { font-weight: 600; }
+  table { width: 100%; border-collapse: collapse; margin-top: .5rem; }
+  th, td { text-align: left; padding: .4rem .3rem; border-bottom: 1px solid #ddd; }
+  input[type=text], input[type=number], input[type=date] { padding: .3rem; border: 1px solid #bbb; border-radius: 4px; font: inherit; }
+  input[type=text] { width: 100%; }
+  input[type=number] { width: 4.5em; }
+  button { padding: .35rem .7rem; border: 1px solid #bbb; border-radius: 4px; background: #f6f6f6; font: inherit; cursor: pointer; }
+  .retard { color: #b00020; font-weight: 600; }
+  .ok { color: #1a7f37; }
+  .alerte { margin-top: 1rem; padding: .7rem; border-radius: 6px; background: #fff3cd; border: 1px solid #e0c05a; }
+  .alerte.rouge { background: #fdecea; border-color: #e8a09a; color: #b00020; }
+</style>
+</head>
+<body>
+<h1>Planificateur de rendu</h1>
+
+<p><label>Date du rendu : </label><input type="date" id="rendu"></p>
+
+<table>
+  <thead><tr><th>Étape</th><th>Jours</th><th>À commencer le</th><th></th></tr></thead>
+  <tbody id="etapes"></tbody>
+</table>
+<p><button id="ajouter">+ Ajouter une étape</button></p>
+
+<div id="statut"></div>
+
+<script>
+const $ = s => document.querySelector(s);
+let etats = JSON.parse(localStorage.getItem('plan') || 'null') || {
+  rendu: '',
+  etapes: [
+    { nom: 'Recherches', jours: 3 },
+    { nom: 'Croquis', jours: 2 },
+    { nom: 'Maquette', jours: 4 },
+    { nom: 'Impression / finition', jours: 2 }
+  ]
+};
+
+const fmt = d => d.toLocaleDateString('fr-FR', { weekday: 'short', day: 'numeric', month: 'short' });
+const aujourdhui = () => { const t = new Date(); t.setHours(0,0,0,0); return t; };
+const parseDate = s => { if (!s) return null; const [y,m,j] = s.split('-').map(Number); const d = new Date(y, m-1, j); return isNaN(d) ? null : d; };
+
+function save() { localStorage.setItem('plan', JSON.stringify(etats)); }
+
+function render() {
+  $('#rendu').value = etats.rendu;
+  const tbody = $('#etapes');
+  tbody.innerHTML = '';
+  etats.etapes.forEach((e, i) => {
+    const tr = document.createElement('tr');
+    const tdNom = document.createElement('td');
+    const inpNom = document.createElement('input');
+    inpNom.type = 'text'; inpNom.value = e.nom;
+    // Pas de render() ici : on ne reconstruit pas le tableau pendant la frappe, sinon le champ perd le focus à chaque lettre.
+    inpNom.oninput = () => { e.nom = inpNom.value; save(); };
+    inpNom.onchange = render;
+    tdNom.append(inpNom);
+
+    const tdJours = document.createElement('td');
+    const inpJours = document.createElement('input');
+    inpJours.type = 'number'; inpJours.min = 1; inpJours.value = e.jours;
+    inpJours.onchange = () => { e.jours = Math.max(1, +inpJours.value || 1); save(); render(); };
+    tdJours.append(inpJours);
+
+    const tdDate = document.createElement('td');
+    const debut = dateDebut(i);
+    if (debut) {
+      tdDate.textContent = fmt(debut);
+      if (debut < aujourdhui()) {
+        const retard = Math.round((aujourdhui() - debut) / 86400000);
+        tdDate.innerHTML += ` <span class="retard">(devrait avoir commencé depuis ${retard} j)</span>`;
+      } else {
+        tdDate.innerHTML += ` <span class="ok">✓</span>`;
+      }
+    } else tdDate.textContent = '—';
+
+    const tdSup = document.createElement('td');
+    const btnSup = document.createElement('button');
+    btnSup.textContent = '✕'; btnSup.title = 'Supprimer';
+    btnSup.onclick = () => { etats.etapes.splice(i, 1); save(); render(); };
+    tdSup.append(btnSup);
+
+    tr.append(tdNom, tdJours, tdDate, tdSup);
+    tbody.append(tr);
+  });
+
+  const statut = $('#statut');
+  const rendu = parseDate(etats.rendu);
+  if (!rendu) { statut.innerHTML = ''; return; }
+  const total = etats.etapes.reduce((s, e) => s + (+e.jours || 0), 0);
+  const dispo = Math.round((rendu - aujourdhui()) / 86400000) + 1; // jours restants, rendu inclus
+  let html = '';
+  if (total > dispo) {
+    html += `<div class="alerte rouge">Il te faut ${total} jours mais il n'en reste que ${Math.max(dispo, 0)}. Coupure : réduis des étapes ou décale le rendu.</div>`;
+  } else if (etats.etapes.length && dateDebut(0) < aujourdhui()) {
+    html += `<div class="alerte">⚠️ Tu devrais déjà avoir commencé « ${etats.etapes[0].nom} » — en cours maintenant, ou la date du rendu est trop serrée.</div>`;
+  } else if (etats.etapes.length) {
+    html = `<div class="ok" style="margin-top:1rem">Tout va bien : première étape à faire le ${fmt(dateDebut(0))}, ${dispo} jours devant toi pour ${total} jours de travail.</div>`;
+  } else {
+    html = `<div class="alerte">Ajoute des étapes ci-dessous.</div>`;
+  }
+  statut.innerHTML = html;
+}
+
+// Date de début de l'étape i : on recule depuis la fin (le rendu).
+function dateDebut(i) {
+  const rendu = parseDate(etats.rendu);
+  if (!rendu || !etats.etapes[i]) return null;
+  let fin = new Date(rendu); // dernière étape se termine le jour du rendu
+  for (let k = etats.etapes.length - 1; k > i; k--) fin.setDate(fin.getDate() - (+etats.etapes[k].jours || 0));
+  return new Date(fin.getTime() - ((+etats.etapes[i].jours || 0) - 1) * 86400000);
+}
+
+$('#rendu').onchange = e => { etats.rendu = e.target.value; save(); render(); };
+$('#ajouter').onclick = () => { etats.etapes.push({ nom: 'Nouvelle étape', jours: 1 }); save(); render(); };
+render();
+</script>
+</body>
+</html>
