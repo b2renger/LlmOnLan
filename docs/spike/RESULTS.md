@@ -3887,6 +3887,10 @@ The same script, Ollama 0.40.21, thinking off, two places, 108 texts a side for 
 Open WebUI asks for each chat's title with thinking off. Nano reasons all the same: eight titles of eight came back whole, in **2.0 to 3.9 s** and 70 to 142 tokens, 200 to 490 letters of them reasoning. Qwen4 on the other Spark: 0.4 to 0.6 s, 11 to 18 tokens, no reasoning. So Nano serves the
 chat's small calls, five times slower; nothing comes back empty.
 
+**Muse Glimmer, the same question (2027-01-02 05:48, spark-2cb5, Basalt 0.10.0):** it reasons all the same too, and **32 of 32 came back usable**: eight titles, eight lists of tags, eight of follow-up questions, eight of words for a web search, four chats of eight in French. Nothing empty, cut, or out of the JSON.
+The longest took 251 of the 1,000 tokens that our client allows; a title takes 45 to 134 tokens and 1.6 to 4.6 s. So the texts of 120 words that it cut at 900 tokens (*Qwen4's French*) do not touch the chat's small calls. Our client asks only for the title and the search words: it switches the two others off.
+One try each, chats of one exchange; the prompts are those of Open WebUI 0.14.0 (the release has 0.14.3, not compared). [owui_tasks.py](runs/nano-night/owui_tasks.py).
+
 ## Following an object in 6DOF, on films drawn by Blender (2026-12-30, 15:45-15:49)
 
 **Why:** the owner asked for tracking like BundleSDF's (2026-12-29 19:46), and said go on 2026-12-30. A drawn film gives the true place of the object in every picture, so the error is measured, not judged. **How:** Metric6D, with the
