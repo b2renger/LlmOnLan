@@ -216,10 +216,11 @@ export default [
             const held = async () => (await h.computer.doc()).parts.find((/** @type {any} */ p) => p.id === id).settings, kept = await held();
             const size = await h.eval(async (u) => { const i = new Image(); i.src = u; await i.decode(); return [i.naturalWidth, i.naturalHeight]; }, kept.dataUrl);
             h.assert(Math.max(...size) === 640 && kept.dataUrl.length < 200000 && !('name' in kept), `a small copy: ${size.join(' x ')}, ${kept.dataUrl.length} characters, ${Object.keys(kept)}`);
-            // LOL_TEACH_KEPT=<an empty folder>: both posters as the box keeps them, in place of art.mjs's own, to score the films with them (score.mjs).
+            // LOL_TEACH_KEPT=<an empty folder>: the pictures as the box keeps them, in place of art.mjs's own, to score the films with them (score.mjs).
             if (process.env.LOL_TEACH_KEPT) {
                 /** @type {Record<string, number[]>} */ const sizes = {};
-                for (const name of ['letters', 'busy']) {
+                const names = Object.keys(JSON.parse(fs.readFileSync(path.join(ART, 'art.json'), 'utf8'))).filter((n) => n !== 'busy');
+                for (const name of [...names, 'busy']) {
                     const was = (await held()).dataUrl;
                     await dropOn(h, id, name);
                     while ((await held()).dataUrl === was) await new Promise((r) => setTimeout(r, 100));
