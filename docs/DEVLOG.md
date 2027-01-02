@@ -9,6 +9,14 @@ commit so the history records that a feature was tested + documented before it w
 
 ---
 
+## 2027-01-02 (02:59), by night: The release's checks, rehearsed from end to end on main: 24 minutes, three faults, all in the checks
+- **Why:** the client and the farm go out together on Saturday afternoon, and the script that runs every check on the frozen commit had never run whole. Rehearsed on `87bdb4b2`, 02:30 to 02:54, alone on the computer and with its graphics card.
+- **Green at once:** lint (350 files), the client's units (2,763 passed, 1 skipped) and the shell's (45), the farm's (404 passed, 5 skipped) and the Farm app's, both apps packed from the commit's own files, a data folder made by v0.2.38 opened by this code (its film, its graph, its conversations unchanged), and 552 of 555 scenarios of the client.
+- **`k2-transcript-got-cost-escape` red, "Unexpected end of input":** the four lanes of the harness share `generated/app-bridge.js`, and every run wrote it again at its start. A page that loaded at that moment read an empty file and had no farm. Proved by writing the file in a loop beside the scenario: red 2 times of 4 with the code of before, with the same words, 0 of 4 now. The file is written only when it changes, and appears whole.
+- **`k70`, its two scenarios with the real camera models, red after 60 seconds:** `LOL_SENSES_DIR=release` (the files from our published release, as a client gets them) was known to `k56` only. `k70` knows it now.
+- **The release check stopped at "the agent's commands":** Qwen4 refused by itself to ask for a command that writes beside the project, though told that it was a test of the wall. So the wall was not tried, and the check waited four minutes for nothing. What writes outside is now a small script the check puts in the project: the model only has to run it. Run again on the same packs: passed, the file in the project written, the one beside it refused by Windows. A reply that ends with no question is asked once more, then it is a fault that gives the model's words.
+- **For Saturday:** 25 minutes for the whole chain, then the run on GitHub's Mac beside it.
+
 ## 2027-01-02 (01:26), by night: **An empty cell of a PDF's table says so, with a dash** (branch `pdf-tries`, for farm-v0.0.75)
 In LOL Chat the table of crosses was answered wrong in 6 s, with no warning: the reader's row was right, the model had counted its empty cells wrong. The same rows with `–` in them, 190 questions a side on Qwen4:
 **4 wrong answers against 21**; the same question as a person asks it, 10 right of 10 against 7. Its rule was written before the runs, after a first test whose mark could not be reached. The search of the bench does not move.
